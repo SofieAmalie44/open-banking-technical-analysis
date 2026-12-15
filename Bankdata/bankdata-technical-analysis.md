@@ -48,7 +48,7 @@ BD03 omfatter både Bankdatas Postman-collection og det tilhørende Postman-envi
 | --- | --- | --- | --- | --- | --- |
 | IE01 | CTO-interview | Kvalitativt interview | - | Praktiske integrationserfaringer og variationer i betalingsforløb. | Bilag 1 |
 
-Interviewmaterialet fremgår ikke af GitHub-repositoriet af hensyn til fortrolighed. Henvisninger til IE01 refererer til interviewbilaget i hovedopgaven.
+Interviewbaseret empiri anvendes i anonymiseret form i den tekniske kortlægning. Af hensyn til fortrolighed offentliggøres hverken interviewmaterialet, interviewpersonernes identitet eller casevirksomhedens navn i GitHub-repositoriet. Henvisninger til IE01 refererer til interviewbilaget i hovedopgaven.
 
 ## 3. Teknisk kortlægning
 
@@ -339,7 +339,7 @@ Det betyder ikke nødvendigvis, at Bankdata ikke håndhæver kravene, men at hå
 |---|---|---|
 | BD01 | Payment API v1.8.0 | Bankdata, u.å.-i |
 | BD04 | Payment | Bankdata, u.å.-h |
-| IE01 | Interview med AcountPays CTO | Bilag 1 |
+| IE01 | CTO-interview | Bilag 1 |
 
 **Identificerede fund**
 
@@ -396,7 +396,7 @@ CTO'en beskriver kontovalgets placering som et generelt integrationsmønster for
 | BD14 | Account API v1.3.1 | Bankdata, u.å.-b |
 | BD07 | Account | Bankdata, u.å.-a |
 | BD06 | Security | Bankdata, u.å.-j |
-| IE01 | Interview med AcountPays CTO | Bilag 1 |
+| IE01 | CTO-interview | Bilag 1 |
 
 **Identificerede fund**
 
@@ -563,7 +563,7 @@ Bankdatas illustrationer dokumenterer AIS-forløbet, men ikke den efterfølgende
 | BD04 | Payment | Bankdata, u.å.-h |
 | BD06 | Security | Bankdata, u.å.-j |
 | BD07 | Account | Bankdata, u.å.-a |
-| IE01 | Interview med AcountPays CTO | Bilag 1 |
+| IE01 | CTO-interview | Bilag 1 |
 
 **Udvælgelsesprincip**
 
@@ -1355,7 +1355,7 @@ Der er ikke gennemført selvstændige integrationstests. Kortlægningen dokument
 
 Interviewbaseret empiri anvendes til at supplere den tekniske dokumentation med praktiske integrationserfaringer.
 
-Da AcountPay integrerer med bankernes Open Banking-API'er gennem Token.io, kan interviewempirien ikke alene anvendes til at fastslå Bankdatas konkrete API-adfærd.
+Da casevirksomheden integrerer med bankernes Open Banking-API'er gennem en ekstern integrationsudbyder, kan interviewempirien ikke alene anvendes til at fastslå Bankdatas konkrete API-adfærd.
 
 Hvor et fund ikke fremgår direkte af den tekniske dokumentation, sammenholdes relevante kilder for at vurdere bankintegrationens egenskaber i det undersøgte betalingsscenarie. Disse fund fremgår som analytiske fortolkninger under de enkelte kriterier.
 
