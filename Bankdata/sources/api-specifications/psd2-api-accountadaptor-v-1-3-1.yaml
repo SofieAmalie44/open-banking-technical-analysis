@@ -1,0 +1,2695 @@
+openapi: 3.0.1
+info:
+    title: ACCOUNT API
+    version: 1.3.1
+    description: |
+        # Summary
+        ## Services
+        The Account API offers the following services
+          * A list of available accounts.
+          * Details of a given account.
+          * Balances of a given account.
+          * Transactions of a given account.
+          * Transactiondetails of a given accounttransaction.
+
+        To be able to access account information it is assumed that a consent of
+        the PSU has been given.
+
+        The API follows the Berlin group standard version 1.3 (errata included).
+        Attributes not implemented are removed.
+
+        Examples uses the same mock-data as the sandbox environment.
+
+        OBS. The total size of headers must not exceed 32 KB.
+
+        ## Security
+        All endpoints uses an 3-leg token (BearerAuthOAuth).
+
+        ## Version history
+        ### Version 1.3.0 (18-09-2025)
+          * Changed bankdomains
+        ### Version 1.2.*
+          * Headers total size max 32 KB
+          * Support link updated
+          * Removed almbrand.dk
+          * Removed unused psU headers
+          * Added Card transaction details
+        ### Version 1.2.0
+          * Added balanceAfterTransaction
+        ### Version 1.1.2 (20.04.2020)
+          * Additional transaction details are exposed.
+        ### Version 1.1.1 (11.13.2020)
+          * Transaction details: It is now possible to see if an booked transaction is an collection and part of an collection.
+        ### Version 1.1.0 (02.12.2019)
+          * Exposes the account ownername depending on the consent (allAccountsWithOwnerName).
+            Se also the consent yaml.
+        ### Version 1.0.4 (17.09.2019)
+          * transaction details: proprietaryBankTransactionCode added
+        ### Version 1.0.3 (27.08.2019)
+          * transactionlist: documentation on bookingStatus upgraded.
+          * accountDetails: documentation on name and product upgraded.
+        ### Version 1.0.2 (13.07.2019)
+          * transaction details: documentation upgraded
+          * balances: closing booked balancetype and last committed transaction are not supported.
+        ### Version 1.0.1 (08.07.2019)
+          * entryReference added to transactionDetails to use in the get transactions with entryReferenceFrom
+        ### Version 1.0 (14.03.2019)
+          * First Version
+
+    contact:
+        name: Contact
+        url: 'https://bankdata.dk/developers/'
+externalDocs:
+    description: External Documentation
+    url: 'https://bankdata.dk/developers/'
+servers:
+    - url: 'https://{bankdomain-prod}/openbanking-account'
+      variables:
+        bankdomain-prod:
+          default: cert-api.sydbank.dk
+          enum:
+            - cert-api.sydbank.dk
+            - cert-api.jyskebank.dk
+            - cert-api.djurslandsbank.dk
+            - cert-api.kreditbanken.dk
+            - cert-api.landbobanken.dk
+            - cert-api.skjernbank.dk
+            - cert-api.spks.dk
+    - url: 'https://{bankdomain-sandbox}/openbanking-account'
+      variables:
+        bankdomain-sandbox:
+          default: sandbox-cert-api.sydbank.dk
+          enum:
+            - sandbox-cert-api.sydbank.dk
+            - sandbox-cert-api.jyskebank.dk
+            - sandbox-cert-api.djurslandsbank.dk
+            - sandbox-cert-api.kreditbanken.dk
+            - sandbox-cert-api.landbobanken.dk
+            - sandbox-cert-api.skjernbank.dk
+            - sandbox-cert-api.spks.dk
+paths:
+    '/v1/accounts':
+        get:
+            summary: Read Account List
+            description: |
+                Read the identifiers of the available payment accounts.
+            operationId: getAccountList
+            security:
+                - OAuth2Auth:
+                      - ais:{consentId}
+            tags:
+                - Account Information
+            parameters:
+                - $ref: '#/components/parameters/withBalanceQuery'
+                - $ref: '#/components/parameters/X-Request-ID'
+                - $ref: '#/components/parameters/Digest'
+                - $ref: '#/components/parameters/Signature'
+                - $ref: '#/components/parameters/TPP-Signature-Certificate'
+                - $ref: '#/components/parameters/consentId_HEADER_mandatory'
+            responses:
+                '200':
+                    $ref: '#/components/responses/OK_200_AccountList'
+                '400':
+                    $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+                '401':
+                    $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+                '403':
+                    $ref: '#/components/responses/FORBIDDEN_403_AIS'
+                '404':
+                    $ref: '#/components/responses/NOT_FOUND_404_AIS'
+                '405':
+                    $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+                '406':
+                    $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+                '408':
+                    $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+                '409':
+                    $ref: '#/components/responses/CONFLICT_409_AIS'
+                '415':
+                    $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+                '429':
+                    $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+                '500':
+                    $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+                '503':
+                    $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+            x-dk-bankdata-slo:
+                response-time-ms: "260"
+            x-dk-bankdata-sla:
+                response-time-ms: "300"
+    '/v1/accounts/{account-id}':
+        get:
+            summary: Read Account Details
+            description: |
+                Reads details about an account, with balances where required.
+            operationId: readAccountDetails
+            tags:
+                - Account Information
+            security:
+                - OAuth2Auth:
+                      - ais:{consentId}
+            parameters:
+                - $ref: '#/components/parameters/accountId'
+                - $ref: '#/components/parameters/withBalanceQuery'
+                - $ref: '#/components/parameters/X-Request-ID'
+                - $ref: '#/components/parameters/Digest'
+                - $ref: '#/components/parameters/Signature'
+                - $ref: '#/components/parameters/TPP-Signature-Certificate'
+                - $ref: '#/components/parameters/consentId_HEADER_mandatory'
+            responses:
+                '200':
+                    $ref: '#/components/responses/OK_200_AccountDetails'
+                '400':
+                    $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+                '401':
+                    $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+                '403':
+                    $ref: '#/components/responses/FORBIDDEN_403_AIS'
+                '404':
+                    $ref: '#/components/responses/NOT_FOUND_404_AIS'
+                '405':
+                    $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+                '406':
+                    $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+                '408':
+                    $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+                '409':
+                    $ref: '#/components/responses/CONFLICT_409_AIS'
+                '415':
+                    $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+                '429':
+                    $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+                '500':
+                    $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+                '503':
+                    $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+            x-dk-bankdata-slo:
+                response-time-ms: "170"
+            x-dk-bankdata-sla:
+                response-time-ms: "300"
+    '/v1/accounts/{account-id}/balances':
+        get:
+            summary: Read Account Balances
+            description: >
+                Reads account balancedata from a given account addressed by
+                "account-id".
+            operationId: getBalances
+            tags:
+                - Account Balance
+            security:
+                - OAuth2Auth:
+                      - ais:{consentId}
+            parameters:
+                - $ref: '#/components/parameters/accountId'
+                - $ref: '#/components/parameters/X-Request-ID'
+                - $ref: '#/components/parameters/Digest'
+                - $ref: '#/components/parameters/Signature'
+                - $ref: '#/components/parameters/TPP-Signature-Certificate'
+                - $ref: '#/components/parameters/consentId_HEADER_mandatory'
+            responses:
+                '200':
+                    $ref: '#/components/responses/OK_200_Balances'
+                '400':
+                    $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+                '401':
+                    $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+                '403':
+                    $ref: '#/components/responses/FORBIDDEN_403_AIS'
+                '404':
+                    $ref: '#/components/responses/NOT_FOUND_404_AIS'
+                '405':
+                    $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+                '406':
+                    $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+                '408':
+                    $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+                '409':
+                    $ref: '#/components/responses/CONFLICT_409_AIS'
+                '415':
+                    $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+                '429':
+                    $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+                '500':
+                    $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+                '503':
+                    $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+            x-dk-bankdata-slo:
+                response-time-ms: "220"
+            x-dk-bankdata-sla:
+                response-time-ms: "300"
+    '/v1/accounts/{account-id}/transactions':
+        get:
+            summary: Read Account Transaction list
+            description: |
+                Read a transaction lists of a given account addressed by "account-id",
+                depending on the query parameters.
+            operationId: getTransactionList
+            tags:
+                - Account Transaction
+            security:
+                - OAuth2Auth:
+                      - ais:{consentId}
+            parameters:
+                - $ref: '#/components/parameters/accountId'
+                - $ref: '#/components/parameters/dateFrom'
+                - $ref: '#/components/parameters/dateTo'
+                - $ref: '#/components/parameters/entryReferenceFrom'
+                - $ref: '#/components/parameters/bookingStatus'
+                - $ref: '#/components/parameters/withBalanceQuery'
+                - $ref: '#/components/parameters/X-Request-ID'
+                - $ref: '#/components/parameters/Digest'
+                - $ref: '#/components/parameters/Signature'
+                - $ref: '#/components/parameters/TPP-Signature-Certificate'
+                - $ref: '#/components/parameters/consentId_HEADER_mandatory'
+            responses:
+                '200':
+                    $ref: '#/components/responses/OK_200_AccountsTransactions'
+                '400':
+                    $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+                '401':
+                    $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+                '403':
+                    $ref: '#/components/responses/FORBIDDEN_403_AIS'
+                '404':
+                    $ref: '#/components/responses/NOT_FOUND_404_AIS'
+                '405':
+                    $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+                '406':
+                    $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+                '408':
+                    $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+                '409':
+                    $ref: '#/components/responses/CONFLICT_409_AIS'
+                '415':
+                    $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+                '429':
+                    $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+                '500':
+                    $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+                '503':
+                    $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+            x-dk-bankdata-slo:
+                response-time-ms: "260"
+            x-dk-bankdata-sla:
+                response-time-ms: "300"
+    '/v1/accounts/{account-id}/transactions/{resourceId}':
+        get:
+            summary: Read Account Transaction Details
+            description: |
+                Reads transaction details from a given transaction addressed by
+                "resourceId" on a given account addressed by "account-id".
+
+                Details don't contains information already shown in the list, only further informations.
+            operationId: getTransactionDetails
+            tags:
+                - Account Transaction
+            security:
+                - OAuth2Auth:
+                      - ais:{consentId}
+            parameters:
+                - $ref: '#/components/parameters/accountId'
+                - $ref: '#/components/parameters/resourceId'
+                - $ref: '#/components/parameters/X-Request-ID'
+                - $ref: '#/components/parameters/Digest'
+                - $ref: '#/components/parameters/Signature'
+                - $ref: '#/components/parameters/TPP-Signature-Certificate'
+                - $ref: '#/components/parameters/consentId_HEADER_mandatory'
+            responses:
+                '200':
+                    $ref: '#/components/responses/OK_200_TransactionDetails'
+                '400':
+                    $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+                '401':
+                    $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+                '403':
+                    $ref: '#/components/responses/FORBIDDEN_403_AIS'
+                '404':
+                    $ref: '#/components/responses/NOT_FOUND_404_AIS'
+                '405':
+                    $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+                '406':
+                    $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+                '408':
+                    $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+                '409':
+                    $ref: '#/components/responses/CONFLICT_409_AIS'
+                '415':
+                    $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+                '429':
+                    $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+                '500':
+                    $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+                '503':
+                    $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+            x-dk-bankdata-slo:
+                response-time-ms: "140"
+            x-dk-bankdata-sla:
+                response-time-ms: "300"
+components:
+    securitySchemes:
+        BearerAuthOAuth:
+            description: |
+                Bearer Token.
+
+                Is contained only, if an OAuth2 based authentication was performed in a
+                pre-step or
+
+                an OAuth2 based SCA was performed in an preceding AIS service in the
+                same session.
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+        ApiKeyAuth:
+            type: apiKey
+            in: header
+            name: x-api-key
+        OAuth2Auth:
+            type: oauth2
+            flows:
+                authorizationCode:
+                    authorizationUrl: https://{bankdomain-sandbox}/authorize
+                    tokenUrl: https://{bankdomain-sandbox}/oauth-token
+                    scopes:
+                        '': Empty
+                    x-openbanking-scopes:
+                        ais:{consentId}: Grants ais use of specified consent
+    schemas:
+        accountId:
+            description: >
+                This identification is denoting the addressed account by the resourceId
+                to be found in accountDetails.
+            type: string
+            example: 00005af0-bc71-c470-0000-5af0bc71c470
+        consentId:
+            description: |
+                ID of the corresponding consent object as returned by a Consent Request.
+            type: string
+        resourceId:
+            description: |
+                This identification is given by the attribute transactionId of the
+                corresponding entry of a transaction list.
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}-\d{2}\.\d{2}\.\d{2}\.\d{6}.*$'
+            example: 2018-12-03-22.33.44.000001
+        hrefType:
+            description: Link to a resource
+            type: object
+            properties:
+                href:
+                    $ref: '#/components/schemas/hrefEntry'
+        hrefEntry:
+            description: Link to a resource
+            type: string
+            example: /v1/accounts/00005af0-bc71-c470-0000-5af0bc71c470
+        accountReference:
+            description: |
+                Reference to an account by either
+                  * IBAN, of a payment accounts, or
+                  * BBAN, for payment accounts if there is no IBAN, or
+                  * OTHER, for paymentaccount with a proprietary format
+            type: object
+            properties:
+                iban:
+                    $ref: '#/components/schemas/iban'
+                bban:
+                    $ref: '#/components/schemas/bban'
+                name:
+                    $ref: '#/components/schemas/name'
+                other:
+                    $ref: '#/components/schemas/accountReferenceOther'
+                currency:
+                    $ref: '#/components/schemas/currencyCode'
+        balanceType:
+            description: |
+                The following balance types are defined:
+                  - "interimAvailable":
+                    Available balance calculated at the time of the call.
+                  - "forwardAvailable":
+                    Forward available balance of money that is at the disposal at the time of the call.
+
+            type: string
+            enum:
+                - interimAvailable
+                - forwardAvailable
+        accountStatus:
+            description: |
+                Account status. The value is one of the following:
+                  - "enabled": account is available
+                  - "deleted": account is terminated
+                  - "blocked": account is blocked e.g. for legal reasons
+            type: string
+            enum:
+                - enabled
+                - deleted
+                - blocked
+        name:
+            description: Name of the account given by PSU in online-banking.
+            type: string
+            maxLength: 35
+        accountDetails:
+            type: object
+            required:
+                - currency
+            properties:
+                resourceId:
+                    description: Contains the resource of the accountId.
+                    type: string
+                iban:
+                    $ref: '#/components/schemas/iban'
+                bban:
+                    $ref: '#/components/schemas/bban'
+                currency:
+                    $ref: '#/components/schemas/currencyCode'
+                name:
+                    $ref: '#/components/schemas/name'
+                ownerName:
+                    description: Name of the account owner.
+                        Exposes only depending on the consent (allAccountsWithOwnerName).
+                    type: string
+                    maxLength: 140
+                product:
+                    description: Product name given by the bank for this type of account.
+                    type: string
+                    maxLength: 35
+                status:
+                    $ref: '#/components/schemas/accountStatus'
+                bic:
+                    $ref: '#/components/schemas/bicfi'
+                balances:
+                    $ref: '#/components/schemas/balanceList'
+                _links:
+                    $ref: '#/components/schemas/_linksAccountDetails'
+        accountList:
+            description: |
+                List of accounts with details.
+            type: object
+            required:
+                - accounts
+            properties:
+                accounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/accountDetails'
+        accountReport:
+            description: |
+                JSON based account report.
+
+                This account report contains transactions resulting from the query
+                parameters.
+
+
+                'booked' shall be contained if bookingStatus parameter is set to
+                "booked" or "both".
+
+
+                'pending' is not contained if the bookingStatus parameter is set to
+                "pending" or "both".
+            type: object
+            required:
+                - _links
+            properties:
+                booked:
+                    $ref: '#/components/schemas/transactionList'
+                pending:
+                    $ref: '#/components/schemas/transactionList'
+                _links:
+                    $ref: '#/components/schemas/_linksAccountReport'
+        transactionList:
+            description: Array of transaction details
+            type: array
+            items:
+                $ref: '#/components/schemas/transactionDetails'
+        transactionDetails:
+            description: Transaction details
+            type: object
+            required:
+                - transactionAmount
+            properties:
+                collection:
+                    description: |
+                        Is the transaction an collection or not.
+
+                        Booked (not pending) Transactions can be an collection in up to 2 levels (Level 1, Level2, Detailed transaction). There can be multiple level2 in an level1 and multiple Detailed transactions in Level 2 or 1 (Level 2 is optional).
+
+                        All collection will contain an amount, that matches the underlaying levels or Detailed transactions.
+                        For collection Pay (proprietaryBankTransactionCode=LON) the Detailed transactions will not be exposed (authorization reasons).
+
+                        The request transactionDetails can only be used for Detailed transaction (where the transactionId is not minimum timestamp), and the link will only then be exposed.
+
+                        See also example 'transactionCollection'.
+
+                        False: Detailed Transaction.
+
+                        True: Level 1 or 2.
+                    type: boolean
+                collectionId:
+                    description: |
+                        Id of the collection.
+                    type: string
+                partOfCollection:
+                    description: |
+                        Is the transaction part of an collection or not.
+
+                        False: Level 1 or Detailed Transaction not part of collection.
+
+                        True: Level 2 or Detailed Transaction part of collection.
+                    type: boolean
+                partOfCollectionId:
+                    description: |
+                        Id the transaction is a part of.
+                    type: string
+                transactionId:
+                    description: |
+                        the Transaction Id can be used as access-ID, if more details on an
+                        transaction is needed, but only if the transactionId is not minimum timestamp, and the link will only then be exposed.
+                    type: string
+                entryReference:
+                    description: |
+                        Is the identification of the transaction as used e.g. for reference
+                        for deltafunction on application level.
+                    type: string
+                    maxLength: 35
+                endToEndId:
+                    description: Unique end to end identity.
+                    type: string
+                    maxLength: 35
+                mandateId:
+                    description: Identification of Mandates. E.g. used for BS Mandate ID.
+                    type: string
+                    maxLength: 35
+                checkId:
+                    description: Identification of a Cheque.
+                    type: string
+                    maxLength: 35
+                creditorId:
+                    description: 'Identification of Creditors. E.g. used for Slip Creditor ID.'
+                    type: string
+                    maxLength: 35
+                creditorAgent:
+                    $ref: "#/components/schemas/bicfi"
+                creditorAgentName:
+                    $ref: '#/components/schemas/creditorAgentName'
+                bookingDate:
+                    $ref: '#/components/schemas/bookingDate'
+                valueDate:
+                    description: The Date at which the interest rate are calculated.
+                    type: string
+                    format: date
+                interbankSettlementDate:
+                    description: Date on which the amount of money ceases to be available to the agent that owes it and when the amount of money becomes available to the agent to which it is due.
+                    type: string
+                    format: date
+                transactionAmount:
+                    $ref: '#/components/schemas/amount'
+                amountDetails:
+                    description: |
+                        Exchange details regarding the amount. Object only exposed when exchanges are made. For booked transaction both instructedAmount and transactionAmount are exposed. For for pending transactions only instructedAmount are exposed.
+                    type: object
+                    properties:
+                        instructedAmount:
+                            $ref: '#/components/schemas/amountDetails'
+                        transactionAmount:
+                            $ref: '#/components/schemas/amountDetails'
+                currencyExchange:
+                    $ref: '#/components/schemas/reportExchangeRateList'
+                creditorName:
+                    $ref: '#/components/schemas/creditorName'
+                creditorNameAddressUnstructured:
+                    description: Name and adress unstructured (4 lines).
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/addressline'
+                creditorAccount:
+                    $ref: '#/components/schemas/accountReference'
+                debtorName:
+                    $ref: '#/components/schemas/debtorName'
+                debtorNameAddressUnstructured:
+                    description: Name and adress unstructured (4 lines).
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/addressline'
+                debtorAccount:
+                    $ref: '#/components/schemas/accountReference'
+                DebtorId:
+                    description: Identification of Debitor.
+                    type: string
+                    maxLength: 35
+                remittanceInformationUnstructured:
+                    $ref: '#/components/schemas/remittanceInformationUnstructured'
+                remittanceInformationUnstructuredArray:
+                    description: |
+                        Array of unstructured remittance information.
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/remittanceInformationUnstructured'
+                    example:
+                        - Ref Number Merchant
+                        - Some Other Text
+                remittanceInformationStructured:
+                    $ref: '#/components/schemas/remittanceInformationStructured'
+                remittanceInformationStructuredArray:
+                    description: |
+                        Array of structured remittance information used for:
+                        * creditorReferenceInformation
+
+                          CreditorReference specified by creditor in a specific format.
+
+                          reference: The actual refernce e.g. RF18539007547034
+                          referenceType: creditorReference
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/remittanceInformationStructured"
+                cardTransaction:
+                    type: object
+                    properties:
+                        card:
+                            type: object
+                            properties:
+                                cardBrand:
+                                    $ref: '#/components/schemas/cardBrand'
+                                maskedPAN:
+                                    $ref: '#/components/schemas/maskedPAN'
+                                cardholderName:
+                                    $ref: '#/components/schemas/cardholderName'
+                        transaction:
+                            type: object
+                            properties:
+                                paymentContext:
+                                    type: object
+                                    properties:
+                                        cardDataEntryMode:
+                                            $ref: '#/components/schemas/cardDataEntryMode'
+                                cardAcceptorUnstructured:
+                                    description: adress (4 lines) of cardAcceptor. Butiksoplysninger (In danish). For debet cardtransactions, creditorNameAddressUnstructured contains the same data and for credit cardtransactions debtorNameAddressUnstructured contains the same data.
+                                    type: array
+                                    items:
+                                        $ref: '#/components/schemas/cardUnstructuredline'
+                                sequenceNumber:
+                                    $ref: '#/components/schemas/cardSequenceNumber'
+                                cardUseInfo:
+                                    type: object
+                                    description: details of how the card is used. Only one of the properties will be present.
+                                    properties:
+                                        bodilyChipPinUse:
+                                            type: string
+                                            description: Card used bodily with chip or pin.
+                                                - contactlessMagneticStripe - magnetic stripe used (A)
+                                                - contactlessChipRules - chip rules used (Z)
+                                                - correctRead - unchanged track and checked digit (J)
+                                                - iccUncertain - ICC uncertain controldigit (O)
+                                                - iccintegratedCircuit - ICC (5)
+                                                - iccDataCap - ICC data captured (C)
+                                                - magneticStripeFullyRead - (M)
+                                                - magneticStribePartlyRead - (2)
+                                                - entered - not ICC (F, Q)
+                                        internetUse:
+                                            type: string
+                                            description: Card used in a intern transaction.
+                                                - electronicTrade - card saved (V)
+                                                - encrypted - incrypted (K)
+                                                - noSecurity - no security (L)
+                                                - manual - no terminal (1)
+                                                - barcode - barcode used (3)
+                                                - OCR - OCR used (4)
+                                                - entered - entered (6)
+                                        wallet3DUse:
+                                            type: string
+                                            description: Card used with 3D / Wallet.
+                                                - walletSecure - secure server (R)
+                                                - virtual - virtual cardnumber (N)
+                                                - 3DSecure - 3D Secure (8)
+                                        notKnown:
+                                            type: string
+                                            description: card use not known
+                                                - notSpecified - not specified (0)
+                                                - notKnown - data unknown (?)
+                                businessNumber:
+                                    type: integer
+                                    description: Id of business the card is used in. Both for domestic and foreing card transactions.
+                                transactionDateTime:
+                                    type: string
+                additionalInformation:
+                    description: >
+                        Might be used by the ASPSP to transport additional transaction
+                        related information to the PSU.
+                    type: string
+                    maxLength: 512
+                accountServicerReference:
+                    $ref: '#/components/schemas/accountServicerReference'
+                additionalTransactionInformationStructured:
+                    description: >
+                        Object only used when transactions are made in the Netbank or Mobilbank.
+                    type: object
+                    properties:
+                        transactionStatus:
+                            $ref: '#/components/schemas/transactionStatus'
+                        transactionCreated:
+                            type: object
+                            properties:
+                                user:
+                                    $ref: '#/components/schemas/userName'
+                                dateTime:
+                                    $ref: '#/components/schemas/dateTime'
+                        transactionAuthorized:
+                            type: array
+                            items:
+                                type: object
+                                properties:
+                                    user:
+                                        $ref: '#/components/schemas/userName'
+                                    dateTime:
+                                        $ref: '#/components/schemas/dateTime'
+                        transactionCancelled:
+                            type: array
+                            items:
+                                type: object
+                                properties:
+                                    user:
+                                        $ref: '#/components/schemas/userName'
+                                    dateTime:
+                                        $ref: '#/components/schemas/dateTime'
+                proprietaryBankTransactionCode:
+                    description: >
+                        Proprietary bank transaction code as used in the netbank/mobilbank.
+                        Only available as part of the transaction details.
+                          * OVF: Domestic transfer (In danish: Indenlandsk overførsel)
+                          * UDL: International transfer (In danish: Udenlandsk overførsel)
+                          * REN: Interest (In danish: Rente)
+                          * GEB: Fee (In danish: Gebyr)
+                          * FST: Recurring payment (In danish: Fast overførsel)
+                          * BS:  Payment service (In danish: Betalingsservice)
+                          * FIK: Paymentslip (In danish: Indbetalingskort)
+                          * EIK: Electronic Paymentslip (In danish: Elektronisk Indbetalingskort)
+                          * KOR: Card (In danish: Kort)
+                          * EDK: Electronic card (In danish: Elektronisk kort)
+                          * SPP: Swipp (In danish: Swipp)
+                          * LON: Pay (In danish: Løn)
+                          * FON: Securities trading (In danish: Værdipapirhandel)
+                    type: string
+                    enum:
+                        - UDL
+                        - OVF
+                        - REN
+                        - GEB
+                        - FST
+                        - BS
+                        - FIK
+                        - EIK
+                        - KOR
+                        - EDK
+                        - SPP
+                        - LON
+                        - FON
+                bankTransactionCode:
+                    $ref: '#/components/schemas/bankTransactionCode'
+                balanceAfterTransaction:
+                    $ref: "#/components/schemas/balanceAfterTransactionDetails"
+                _links:
+                    $ref: '#/components/schemas/_linksTransactionDetails'
+        reportExchangeRateList:
+            description: Array of exchange rates
+            type: array
+            items:
+                $ref: '#/components/schemas/reportExchangeRate'
+        reportExchangeRate:
+            description: Exchange Rate. AmountDetails are used instead.
+            type: object
+            required:
+                - sourceCurrency
+                - exchangeRate
+                - unitCurrency
+                - targetCurrency
+                - quotationDate
+            properties:
+                sourceCurrency:
+                    $ref: '#/components/schemas/currencyCode'
+                exchangeRate:
+                    type: string
+                unitCurrency:
+                    type: string
+                targetCurrency:
+                    $ref: '#/components/schemas/currencyCode'
+                quotationDate:
+                    type: string
+                    format: date
+                contractIdentification:
+                    type: string
+        balanceAfterTransactionDetails:
+            type: object
+            properties:
+                balanceAmount:
+                    $ref: '#/components/schemas/amount'
+                balanceType:
+                    description: |
+                        The following balance types are defined:
+                        - "interimAvailable":
+                          Available balance calculated at the time of the call.
+                        - "forwardAvailable":
+                          Forward available balance of money that is at the disposal at the time of the call.
+                        - "expected":
+                          Balance composed of booked entries and pending items known at the time of calculation, 
+                          which projects the end of day balance if everything is booked on the account and no other entry is posted.
+
+                          For card accounts, this is composed of:
+                            - invoiced, but not yet paid entries
+                            - not yet invoiced but already booked entries and
+                            - pending items (not yet booked)
+                    type: string
+                    enum:
+                        - interimAvailable
+                        - forwardAvailable
+                        - expected
+        balance:
+            description: |
+                A single balance element
+            type: object
+            required:
+                - balanceAmount
+                - balanceType
+            properties:
+                balanceAmount:
+                    $ref: '#/components/schemas/amount'
+                balanceType:
+                    $ref: '#/components/schemas/balanceType'
+                lastCommittedTransaction:
+                    description: |
+                        "entryReference" of the last commited transaction to support the TPP
+                        in identifying whether all PSU transactions are already known.
+
+                        Attribute not supported.
+                    type: string
+                    maxLength: 35
+        balanceList:
+            description: |
+                A list of balances regarding this account, e.g. the current balance.
+            type: array
+            items:
+                $ref: '#/components/schemas/balance'
+        bicfi:
+            description: |
+                BICFI
+            type: string
+            pattern: '[A-Z]{6,6}[A-Z2-9][A-NP-Z0-9]([A-Z0-9]{3,3}){0,1}'
+            example: DKNBDKKK
+        creditorAgentName:
+            description: Creditor Agent Name
+            type: string
+            maxLength: 70
+            example: Creditor Agent Name
+        bban:
+            description: |
+                Basic Bank Account Number (BBAN) Identifier (ISO20022).
+            type: string
+            pattern: '[a-zA-Z0-9]{1,30}'
+            example: 99990000223344
+        iban:
+            type: string
+            description: IBAN of an account
+            pattern: '[A-Z]{2,2}[0-9]{2,2}[a-zA-Z0-9]{1,30}'
+            example: DK1299990000223344
+        accountReferenceOther:
+            type: object
+            required:
+                - identification
+            properties:
+                identification:
+                    $ref: '#/components/schemas/accountIdentificationProprietary'
+                schemeNameProprietary:
+                    $ref: '#/components/schemas/accountReferenceSchemeNameProprietary'
+        accountReferenceSchemeNameProprietary:
+            type: string
+            description: |
+                Proprietary accountreference types:
+                * "Danish Slip": Used for (In danish: Fælles indbetalingskort) and only for creditorAccount.
+            enum:
+                - Danish Slip
+        accountIdentificationProprietary:
+            description: |
+                Proprietary account identification used for:
+                * "Danish Slip" in this format: "7112345678901234512345678".
+                  In danish: sliptype(2)payid(16)creditor(8). For sliptypes with no payid, the payid are filled with zeroes.
+            type: string
+        amount:
+            type: object
+            required:
+                - currency
+                - amount
+            properties:
+                currency:
+                    $ref: '#/components/schemas/currencyCode'
+                amount:
+                    $ref: '#/components/schemas/amountValue'
+            example:
+                currency: EUR
+                amount: '123'
+        currencyCode:
+            description: |
+                ISO 4217 Alpha 3 currency code
+            type: string
+            pattern: '[A-Z]{3}'
+            example: EUR
+        amountValue:
+            description: |
+                The amount given with fractional digits, where fractions must be
+                compliant to the currency definition.
+
+                Up to 14 significant figures. Negative amounts are signed by minus.
+                The decimal separator is a dot.
+
+                **Example:**
+                Valid representations for EUR with up to two decimals are:
+
+                  * 1056
+                  * 5768.2
+                  * -1.50
+                  * 5877.78
+            type: string
+            pattern: '-?[0-9]{1,14}(\.[0-9]{1,3})?'
+            example: '5877.78'
+        amountDetails:
+            type: object
+            required:
+                - currency
+                - amount
+                - sourceCurrency
+                - targetCurrency
+                - exchangeRate
+            properties:
+                currency:
+                    $ref: '#/components/schemas/currencyCode'
+                amount:
+                    $ref: '#/components/schemas/amountValue'
+                sourceCurrency:
+                    $ref: '#/components/schemas/currencyCode'
+                targetCurrency:
+                    $ref: '#/components/schemas/currencyCode'
+                exchangeRate:
+                    type: string
+            example:
+                currency: EUR
+                amount: '123'
+                sourceCurrency: DKK
+                targetCurrency: EUR
+                exchangeRate: '7.47'
+        remittanceInformationStructured:
+            description: |
+                Structured remittance information.
+            type: object
+            required:
+                - reference
+            properties:
+                reference:
+                    type: string
+                    maxLength: 35
+                referenceType:
+                    type: string
+                    maxLength: 35
+                referenceIssuer:
+                    type: string
+                    maxLength: 35
+        remittanceInformationUnstructured:
+            description: |
+                Unstructured remittance information. Used for the transaction text entry.
+            type: string
+            maxLength: 140
+            example: Ref Number Merchant
+        bankTransactionCode:
+            description: >
+                Bank transaction code as used by the ASPSP and using the sub elements of
+                this structured code defined by ISO 20022.
+
+
+                This code type is concatenating the three ISO20022 Codes
+                  * Domain Code,
+                  * Family Code, and
+                  * SubFamiliy Code
+                by hyphens, resulting in �DomainCode�-�FamilyCode�-�SubFamilyCode�.
+            type: string
+            example: PMNT-RCDT-ESCT
+        creditorName:
+            description: Creditor Name
+            type: string
+            maxLength: 70
+            example: Creditor Name
+        debtorName:
+            description: Debtor Name
+            type: string
+            maxLength: 70
+            example: Debtor Name
+        bookingDate:
+            description: |
+                The Date when an entry is posted to an account on the ASPSPs books.
+            type: string
+            format: date
+        cardBrand:
+            description: |
+                Card Brand
+            type: string
+            maxLength: 35
+            example: "Dankort"
+        maskedPAN:
+            description: |
+                Masked Primary Account Number
+            type: string
+            maxLength: 35
+            example: "123456xxxxxx1234"
+        cardholderName:
+            description: |
+                Name of card holder
+            type: string
+            maxLength: 70
+        cardDataEntryMode:
+            description: |
+                Card data entry mode. ECTL means contactless.
+            type: string
+            enum:
+                - ECTL
+        cardUnstructuredline:
+            type: string
+            maxLength: 35
+        addressline:
+            type: string
+            maxLength: 35
+        cardSequenceNumber:
+            description: |
+                Card transaction sequence nember
+            type: string
+        accountServicerReference:
+            description: |
+                Id for reference created by the ASPSP.
+            type: string
+            maxLength: 35
+        transactionStatus:
+            description: |
+                transactionStatus is only exposed when the transaction are created by the PSU.
+
+                transactionStatus according to ISO 20022 and Berlin Group.
+
+                In a context of a transaction, not all transactionStatus are relevant.
+
+
+            type: string
+            pattern: '^\d{4}$'
+            enum:
+                - PDNG
+                - PATC
+                - ACSP
+                - ACWC
+                - ACSC
+                - RJCT
+                - CANC
+        userName:
+            description: |
+                name af user
+            type: string
+            maxLength: 70
+        dateTime:
+            type: string
+        readAccountBalanceResponse-200:
+            description: |
+                Body of the response for a successful read balance for an account
+                request.
+            type: object
+            required:
+                - balances
+            properties:
+                account:
+                    $ref: '#/components/schemas/accountReference'
+                balances:
+                    $ref: '#/components/schemas/balanceList'
+        transactionsResponse-200_json:
+            description: |
+                Body of the JSON response for a successful read transaction list
+                request.
+
+                This account report contains transactions resulting from the query
+                parameters.
+            type: object
+            properties:
+                account:
+                    $ref: '#/components/schemas/accountReference'
+                transactions:
+                    $ref: '#/components/schemas/accountReport'
+                balances:
+                    $ref: '#/components/schemas/balanceList'
+        mt940:
+            description: |
+                Data MT940 format in a text structure.
+            type: string
+        mt942:
+            description: |
+                Data MT942 format in a text structure.
+            type: string
+        _linksAll:
+            description: |
+                A _link object with all availabel link types.
+            type: object
+            properties:
+                self:
+                    $ref: '#/components/schemas/hrefType'
+                status:
+                    $ref: '#/components/schemas/hrefType'
+                account:
+                    $ref: '#/components/schemas/hrefType'
+                balances:
+                    $ref: '#/components/schemas/hrefType'
+                transactions:
+                    $ref: '#/components/schemas/hrefType'
+                transactionDetails:
+                    $ref: '#/components/schemas/hrefType'
+                first:
+                    $ref: '#/components/schemas/hrefType'
+                next:
+                    $ref: '#/components/schemas/hrefType'
+                previous:
+                    $ref: '#/components/schemas/hrefType'
+                last:
+                    $ref: '#/components/schemas/hrefType'
+        _linksAccountReport:
+            description: >
+                All relative links.
+            type: object
+            required:
+                - account
+            properties:
+                account:
+                    $ref: '#/components/schemas/hrefType'
+                first:
+                    $ref: '#/components/schemas/hrefType'
+                next:
+                    $ref: '#/components/schemas/hrefType'
+                previous:
+                    $ref: '#/components/schemas/hrefType'
+                last:
+                    $ref: '#/components/schemas/hrefType'
+        _linksTransactionDetails:
+            description: >
+                All relative links.
+            type: object
+            required:
+                - transactionDetails
+            properties:
+                transactionDetails:
+                    $ref: '#/components/schemas/hrefType'
+        _linksAccountDetails:
+            description: >
+                All relative links.
+            type: object
+            properties:
+                balances:
+                    $ref: '#/components/schemas/hrefType'
+                transactions:
+                    $ref: '#/components/schemas/hrefType'
+        tppMessageCategory:
+            description: Category of the TPP message category
+            type: string
+            enum:
+                - ERROR
+                - WARNING
+        MessageCode400_AIS:
+            description: Message codes defined for AIS for HTTP Error code 400 (BAD_REQUEST).
+            type: string
+            enum:
+                - FORMAT_ERROR
+                - PARAMETER_NOT_CONSISTENT
+                - PARAMETER_NOT_SUPPORTED
+                - SERVICE_INVALID
+                - RESOURCE_UNKNOWN
+                - RESOURCE_EXPIRED
+                - RESOURCE_BLOCKED
+                - TIMESTAMP_INVALID
+                - PERIOD_INVALID
+                - SCA_METHOD_UNKNOWN
+                - CONSENT_UNKNOWN
+                - SESSIONS_NOT_SUPPORTED
+        MessageCode401_AIS:
+            description: Message codes defined for AIS for HTTP Error code 401 (UNAUTHORIZED).
+            type: string
+            enum:
+                - CERTIFICATE_INVALID
+                - CERTIFICATE_EXPIRED
+                - CERTIFICATE_BLOCKED
+                - CERTIFICATE_REVOKE
+                - CERTIFICATE_MISSING
+                - SIGNATURE_INVALID
+                - SIGNATURE_MISSING
+                - CORPORATE_ID_INVALID
+                - PSU_CREDENTIALS_INVALID
+                - CONSENT_INVALID
+                - CONSENT_EXPIRED
+                - TOKEN_UNKNOWN
+                - TOKEN_INVALID
+                - TOKEN_EXPIRED
+        MessageCode403_AIS:
+            description: Message codes defined for AIS for HTTP Error code 403 (FORBIDDEN).
+            type: string
+            enum:
+                - CONSENT_UNKNOWN
+                - SERVICE_BLOCKED
+                - RESOURCE_UNKNOWN
+                - RESOURCE_EXPIRED
+        MessageCode404_AIS:
+            description: Message codes defined for AIS for HTTP Error code 404 (NOT FOUND).
+            type: string
+            enum:
+                - RESOURCE_UNKNOWN
+        MessageCode405_AIS:
+            description: >-
+                Message codes defined for AIS for HTTP Error code 405 (METHOD NOT
+                ALLOWED).
+            type: string
+            enum:
+                - SERVICE_INVALID
+        MessageCode406_AIS:
+            description: Message codes defined for AIS for HTTP Error code 406 (NOT ACCEPTABLE).
+            type: string
+            enum:
+                - REQUESTED_FORMATS_INVALID
+        MessageCode409_AIS:
+            description: Message codes defined for AIS for HTTP Error code 409 (CONFLICT).
+            type: string
+            enum:
+                - STATUS_INVALID
+        MessageCode429_AIS:
+            description: Message codes for HTTP Error code 429 (TOO MANY REQUESTS).
+            type: string
+            enum:
+                - ACCESS_EXCEEDED
+        tppMessageText:
+            description: Additional explaining text to the TPP.
+            type: string
+            maxLength: 512
+        tppMessage400_AIS:
+            type: object
+            required:
+                - category
+                - code
+            properties:
+                category:
+                    $ref: '#/components/schemas/tppMessageCategory'
+                code:
+                    $ref: '#/components/schemas/MessageCode400_AIS'
+                path:
+                    type: string
+                text:
+                    $ref: '#/components/schemas/tppMessageText'
+        tppMessage401_AIS:
+            type: object
+            required:
+                - category
+                - code
+            properties:
+                category:
+                    $ref: '#/components/schemas/tppMessageCategory'
+                code:
+                    $ref: '#/components/schemas/MessageCode401_AIS'
+                path:
+                    type: string
+                text:
+                    $ref: '#/components/schemas/tppMessageText'
+        tppMessage403_AIS:
+            type: object
+            required:
+                - category
+                - code
+            properties:
+                category:
+                    $ref: '#/components/schemas/tppMessageCategory'
+                code:
+                    $ref: '#/components/schemas/MessageCode403_AIS'
+                path:
+                    type: string
+                text:
+                    $ref: '#/components/schemas/tppMessageText'
+        tppMessage404_AIS:
+            type: object
+            required:
+                - category
+                - code
+            properties:
+                category:
+                    $ref: '#/components/schemas/tppMessageCategory'
+                code:
+                    $ref: '#/components/schemas/MessageCode404_AIS'
+                path:
+                    type: string
+                text:
+                    $ref: '#/components/schemas/tppMessageText'
+        tppMessage405_AIS:
+            type: object
+            required:
+                - category
+                - code
+            properties:
+                category:
+                    $ref: '#/components/schemas/tppMessageCategory'
+                code:
+                    $ref: '#/components/schemas/MessageCode405_AIS'
+                path:
+                    type: string
+                text:
+                    $ref: '#/components/schemas/tppMessageText'
+        tppMessage406_AIS:
+            type: object
+            required:
+                - category
+                - code
+            properties:
+                category:
+                    $ref: '#/components/schemas/tppMessageCategory'
+                code:
+                    $ref: '#/components/schemas/MessageCode406_AIS'
+                path:
+                    type: string
+                text:
+                    $ref: '#/components/schemas/tppMessageText'
+        tppMessage409_AIS:
+            type: object
+            required:
+                - category
+                - code
+            properties:
+                category:
+                    $ref: '#/components/schemas/tppMessageCategory'
+                code:
+                    $ref: '#/components/schemas/MessageCode409_AIS'
+                path:
+                    type: string
+                text:
+                    $ref: '#/components/schemas/tppMessageText'
+        tppMessage429_AIS:
+            type: object
+            required:
+                - category
+                - code
+            properties:
+                category:
+                    $ref: '#/components/schemas/tppMessageCategory'
+                code:
+                    $ref: '#/components/schemas/MessageCode429_AIS'
+                path:
+                    type: string
+                text:
+                    $ref: '#/components/schemas/tppMessageText'
+        tppErrorTitle:
+            description: |
+                Short human readable description of error type.
+                Could be in local language.
+                To be provided by ASPSPs.
+            type: string
+            maxLength: 70
+        tppErrorDetail:
+            description: >
+                Detailed human readable text specific to this instance of the error.
+
+                XPath might be used to point to the issue generating the error in
+                addition.
+
+                Remark for Future: In future, a dedicated field might be introduced for
+                the XPath.
+            type: string
+            maxLength: 512
+        Error400_AIS:
+            description: >
+                Standardised definition of reporting error information according to
+                [RFC7807]
+
+                in case of a HTTP error code 400 for AIS.
+            type: object
+            required:
+                - type
+                - code
+            properties:
+                type:
+                    description: |
+                        A URI reference [RFC3986] that identifies the problem type.
+                    type: string
+                    format: uri
+                    maxLength: 70
+                title:
+                    description: |
+                        Short human readable description of error type.
+                        Could be in local language.
+                        To be provided by ASPSPs.
+                    type: string
+                    maxLength: 70
+                detail:
+                    description: >
+                        Detailed human readable text specific to this instance of the error.
+
+                        XPath might be used to point to the issue generating the error in
+                        addition.
+
+                        Remark for Future: In future, a dedicated field might be introduced
+                        for the XPath.
+                    type: string
+                    maxLength: 512
+                code:
+                    $ref: '#/components/schemas/MessageCode400_AIS'
+                additionalErrors:
+                    description: |
+                        Array of Error Information Blocks.
+
+                        Might be used if more than one error is to be communicated
+                    type: array
+                    items:
+                        description: >-
+                            This is a data element to support the declaration of additional
+                            errors in the context of [RFC7807].
+                        type: object
+                        required:
+                            - code
+                        properties:
+                            title:
+                                $ref: '#/components/schemas/tppErrorTitle'
+                            detail:
+                                $ref: '#/components/schemas/tppErrorDetail'
+                            code:
+                                $ref: '#/components/schemas/MessageCode400_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error401_AIS:
+            description: >
+                Standardised definition of reporting error information according to
+                [RFC7807]
+
+                in case of a HTTP error code 401 for AIS.
+            type: object
+            required:
+                - type
+                - code
+            properties:
+                type:
+                    description: |
+                        A URI reference [RFC3986] that identifies the problem type.
+                    type: string
+                    format: uri
+                    maxLength: 70
+                title:
+                    description: |
+                        Short human readable description of error type.
+                        Could be in local language.
+                        To be provided by ASPSPs.
+                    type: string
+                    maxLength: 70
+                detail:
+                    description: >
+                        Detailed human readable text specific to this instance of the error.
+
+                        XPath might be used to point to the issue generating the error in
+                        addition.
+
+                        Remark for Future: In future, a dedicated field might be introduced
+                        for the XPath.
+                    type: string
+                    maxLength: 512
+                code:
+                    $ref: '#/components/schemas/MessageCode401_AIS'
+                additionalErrors:
+                    description: |
+                        Array of Error Information Blocks.
+
+                        Might be used if more than one error is to be communicated
+                    type: array
+                    items:
+                        description: >-
+                            This is a data element to support the declaration of additional
+                            errors in the context of [RFC7807].
+                        type: object
+                        required:
+                            - code
+                        properties:
+                            title:
+                                $ref: '#/components/schemas/tppErrorTitle'
+                            detail:
+                                $ref: '#/components/schemas/tppErrorDetail'
+                            code:
+                                $ref: '#/components/schemas/MessageCode401_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error403_AIS:
+            description: >
+                Standardised definition of reporting error information according to
+                [RFC7807]
+
+                in case of a HTTP error code 403 for AIS.
+            type: object
+            required:
+                - type
+                - code
+            properties:
+                type:
+                    description: |
+                        A URI reference [RFC3986] that identifies the problem type.
+                    type: string
+                    format: uri
+                    maxLength: 70
+                title:
+                    description: |
+                        Short human readable description of error type.
+                        Could be in local language.
+                        To be provided by ASPSPs.
+                    type: string
+                    maxLength: 70
+                detail:
+                    description: >
+                        Detailed human readable text specific to this instance of the error.
+
+                        XPath might be used to point to the issue generating the error in
+                        addition.
+
+                        Remark for Future: In future, a dedicated field might be introduced
+                        for the XPath.
+                    type: string
+                    maxLength: 512
+                code:
+                    $ref: '#/components/schemas/MessageCode403_AIS'
+                additionalErrors:
+                    description: |
+                        Array of Error Information Blocks.
+
+                        Might be used if more than one error is to be communicated
+                    type: array
+                    items:
+                        description: >-
+                            This is a data element to support the declaration of additional
+                            errors in the context of [RFC7807].
+                        type: object
+                        required:
+                            - code
+                        properties:
+                            title:
+                                $ref: '#/components/schemas/tppErrorTitle'
+                            detail:
+                                $ref: '#/components/schemas/tppErrorDetail'
+                            code:
+                                $ref: '#/components/schemas/MessageCode403_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error404_AIS:
+            description: >
+                Standardised definition of reporting error information according to
+                [RFC7807]
+
+                in case of a HTTP error code 404 for AIS.
+            type: object
+            required:
+                - type
+                - code
+            properties:
+                type:
+                    description: |
+                        A URI reference [RFC3986] that identifies the problem type.
+                    type: string
+                    format: uri
+                    maxLength: 70
+                title:
+                    description: |
+                        Short human readable description of error type.
+                        Could be in local language.
+                        To be provided by ASPSPs.
+                    type: string
+                    maxLength: 70
+                detail:
+                    description: >
+                        Detailed human readable text specific to this instance of the error.
+
+                        XPath might be used to point to the issue generating the error in
+                        addition.
+
+                        Remark for Future: In future, a dedicated field might be introduced
+                        for the XPath.
+                    type: string
+                    maxLength: 512
+                code:
+                    $ref: '#/components/schemas/MessageCode404_AIS'
+                additionalErrors:
+                    description: |
+                        Array of Error Information Blocks.
+
+                        Might be used if more than one error is to be communicated
+                    type: array
+                    items:
+                        description: >-
+                            This is a data element to support the declaration of additional
+                            errors in the context of [RFC7807].
+                        type: object
+                        required:
+                            - code
+                        properties:
+                            title:
+                                $ref: '#/components/schemas/tppErrorTitle'
+                            detail:
+                                $ref: '#/components/schemas/tppErrorDetail'
+                            code:
+                                $ref: '#/components/schemas/MessageCode404_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error405_AIS:
+            description: >
+                Standardised definition of reporting error information according to
+                [RFC7807]
+
+                in case of a HTTP error code 405 for AIS.
+            type: object
+            required:
+                - type
+                - code
+            properties:
+                type:
+                    description: |
+                        A URI reference [RFC3986] that identifies the problem type.
+                    type: string
+                    format: uri
+                    maxLength: 70
+                title:
+                    description: |
+                        Short human readable description of error type.
+                        Could be in local language.
+                        To be provided by ASPSPs.
+                    type: string
+                    maxLength: 70
+                detail:
+                    description: >
+                        Detailed human readable text specific to this instance of the error.
+
+                        XPath might be used to point to the issue generating the error in
+                        addition.
+
+                        Remark for Future: In future, a dedicated field might be introduced
+                        for the XPath.
+                    type: string
+                    maxLength: 512
+                code:
+                    $ref: '#/components/schemas/MessageCode405_AIS'
+                additionalErrors:
+                    description: |
+                        Array of Error Information Blocks.
+
+                        Might be used if more than one error is to be communicated
+                    type: array
+                    items:
+                        description: >-
+                            This is a data element to support the declaration of additional
+                            errors in the context of [RFC7807].
+                        type: object
+                        required:
+                            - code
+                        properties:
+                            title:
+                                $ref: '#/components/schemas/tppErrorTitle'
+                            detail:
+                                $ref: '#/components/schemas/tppErrorDetail'
+                            code:
+                                $ref: '#/components/schemas/MessageCode405_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error406_AIS:
+            description: >
+                Standardised definition of reporting error information according to
+                [RFC7807]
+
+                in case of a HTTP error code 406 for AIS.
+            type: object
+            required:
+                - type
+                - code
+            properties:
+                type:
+                    description: |
+                        A URI reference [RFC3986] that identifies the problem type.
+                    type: string
+                    format: uri
+                    maxLength: 70
+                title:
+                    description: |
+                        Short human readable description of error type.
+                        Could be in local language.
+                        To be provided by ASPSPs.
+                    type: string
+                    maxLength: 70
+                detail:
+                    description: >
+                        Detailed human readable text specific to this instance of the error.
+
+                        XPath might be used to point to the issue generating the error in
+                        addition.
+
+                        Remark for Future: In future, a dedicated field might be introduced
+                        for the XPath.
+                    type: string
+                    maxLength: 512
+                code:
+                    $ref: '#/components/schemas/MessageCode406_AIS'
+                additionalErrors:
+                    description: |
+                        Array of Error Information Blocks.
+
+                        Might be used if more than one error is to be communicated
+                    type: array
+                    items:
+                        description: >-
+                            This is a data element to support the declaration of additional
+                            errors in the context of [RFC7807].
+                        type: object
+                        required:
+                            - code
+                        properties:
+                            title:
+                                $ref: '#/components/schemas/tppErrorTitle'
+                            detail:
+                                $ref: '#/components/schemas/tppErrorDetail'
+                            code:
+                                $ref: '#/components/schemas/MessageCode406_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error409_AIS:
+            description: >
+                Standardised definition of reporting error information according to
+                [RFC7807]
+
+                in case of a HTTP error code 409 for AIS.
+            type: object
+            required:
+                - type
+                - code
+            properties:
+                type:
+                    description: |
+                        A URI reference [RFC3986] that identifies the problem type.
+                    type: string
+                    format: uri
+                    maxLength: 70
+                title:
+                    description: |
+                        Short human readable description of error type.
+                        Could be in local language.
+                        To be provided by ASPSPs.
+                    type: string
+                    maxLength: 70
+                detail:
+                    description: >
+                        Detailed human readable text specific to this instance of the error.
+
+                        XPath might be used to point to the issue generating the error in
+                        addition.
+
+                        Remark for Future: In future, a dedicated field might be introduced
+                        for the XPath.
+                    type: string
+                    maxLength: 512
+                code:
+                    $ref: '#/components/schemas/MessageCode409_AIS'
+                additionalErrors:
+                    description: |
+                        Array of Error Information Blocks.
+
+                        Might be used if more than one error is to be communicated
+                    type: array
+                    items:
+                        description: >-
+                            This is a data element to support the declaration of additional
+                            errors in the context of [RFC7807].
+                        type: object
+                        required:
+                            - code
+                        properties:
+                            title:
+                                $ref: '#/components/schemas/tppErrorTitle'
+                            detail:
+                                $ref: '#/components/schemas/tppErrorDetail'
+                            code:
+                                $ref: '#/components/schemas/MessageCode409_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error429_AIS:
+            description: >
+                Standardised definition of reporting error information according to
+                [RFC7807]
+
+                in case of a HTTP error code 429 for AIS.
+            type: object
+            required:
+                - type
+                - code
+            properties:
+                type:
+                    description: |
+                        A URI reference [RFC3986] that identifies the problem type.
+                    type: string
+                    format: uri
+                    maxLength: 70
+                title:
+                    description: |
+                        Short human readable description of error type.
+                        Could be in local language.
+                        To be provided by ASPSPs.
+                    type: string
+                    maxLength: 70
+                detail:
+                    description: >
+                        Detailed human readable text specific to this instance of the error.
+
+                        XPath might be used to point to the issue generating the error in
+                        addition.
+
+                        Remark for Future: In future, a dedicated field might be introduced
+                        for the XPath.
+                    type: string
+                    maxLength: 512
+                code:
+                    $ref: '#/components/schemas/MessageCode429_AIS'
+                additionalErrors:
+                    description: |
+                        Array of Error Information Blocks.
+
+                        Might be used if more than one error is to be communicated
+                    type: array
+                    items:
+                        description: >
+                            This is a data element to support the declaration of additional
+                            errors in the context of [RFC7807]
+
+                            in case of a HTTP error code 429 for.
+                        type: object
+                        required:
+                            - code
+                        properties:
+                            title:
+                                $ref: '#/components/schemas/tppErrorTitle'
+                            detail:
+                                $ref: '#/components/schemas/tppErrorDetail'
+                            code:
+                                $ref: '#/components/schemas/MessageCode429_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error400_NG_AIS:
+            description: >
+                Specific definition of reporting error information in case of a HTTP
+                error code 400.
+            type: object
+            properties:
+                tppMessages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tppMessage400_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error401_NG_AIS:
+            description: >
+                specific definition of reporting error information in case of a HTTP
+                error code 401.
+            type: object
+            properties:
+                tppMessages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tppMessage401_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error403_NG_AIS:
+            description: >
+                specific definition of reporting error information in case of a HTTP
+                error code 403.
+            type: object
+            properties:
+                tppMessages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tppMessage403_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error404_NG_AIS:
+            description: >
+                specific definition of reporting error information in case of a HTTP
+                error code 404.
+            type: object
+            properties:
+                tppMessages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tppMessage404_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error405_NG_AIS:
+            description: >
+                specific definition of reporting error information in case of a HTTP
+                error code 401.
+            type: object
+            properties:
+                tppMessages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tppMessage405_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error406_NG_AIS:
+            description: >
+                specific definition of reporting error information in case of a HTTP
+                error code 406.
+            type: object
+            properties:
+                tppMessages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tppMessage406_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+        Error409_NG_AIS:
+            description: >
+                specific definition of reporting error information in case of a HTTP
+                error code 409.
+            type: object
+            properties:
+                tppMessages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tppMessage409_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+            example:
+                - category: ERROR
+                  code: STATUS_INVALID
+                  text: additional text information of the ASPSP up to 512 characters
+        Error429_NG_AIS:
+            description: >
+                specific definition of reporting error information in case of a HTTP
+                error code 429.
+            type: object
+            properties:
+                tppMessages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/tppMessage429_AIS'
+                _links:
+                    $ref: '#/components/schemas/_linksAll'
+            example:
+                - category: ERROR
+                  code: ACCESS_EXCEEDED
+                  text: additional text information of the ASPSP up to 512 characters
+    parameters:
+        accountId:
+            name: account-id
+            in: path
+            description: >
+                This identification is denoting the addressed account. The account-id is
+                retrieved by using a "Read Account List" call. The account-id is the
+                "resourceId" attribute of the account structure.
+            required: true
+            schema:
+                $ref: '#/components/schemas/accountId'
+        resourceId:
+            name: resourceId
+            in: path
+            description: >
+                This identification is given by the attribute resourceId of the
+                corresponding entry of a transaction list.
+            required: true
+            schema:
+                $ref: '#/components/schemas/resourceId'
+        consentId_HEADER_mandatory:
+            name: Consent-ID
+            in: header
+            description: >
+                Contains the consentId of the related AIS consent, which was performed
+                prior to this account access.
+            required: true
+            schema:
+                $ref: '#/components/schemas/consentId'
+        withBalanceQuery:
+            name: withBalance
+            in: query
+            description: >
+                If contained, this function applies the payment account with different
+                types balances.
+            required: false
+            schema:
+                type: boolean
+        dateFrom:
+            name: dateFrom
+            in: query
+            description: >
+                Starting date (inclusive the date dateFrom) of the
+                transaction list.
+
+
+                If entryReferenceFrom is not used dateFrom is mandated. If entryReferenceFrom is used dateFrom is ignored.
+            required: false
+            schema:
+                type: string
+                format: date
+        dateTo:
+            name: dateTo
+            in: query
+            description: >
+                End date (inclusive the data dateTo) of the transaction list, default is
+                "now" if not given.
+
+            required: false
+            schema:
+                type: string
+                format: date
+        entryReferenceFrom:
+            name: entryReferenceFrom
+            in: query
+            description: >
+                This provides you with transactions after the transaction with identification entryReferenceFrom in the a defined period. Use the attribute entryReference from the object transactionDetails.
+
+                The is a implementation of a delta access and is also used when paging.
+
+            required: false
+            schema:
+                type: string
+        bookingStatus:
+            name: bookingStatus
+            in: query
+            description: |
+                Permitted codes are
+                  * "booked",
+                  * "pending" and
+                  * "both"
+
+                  both = booked and pending.
+            required: true
+            schema:
+                type: string
+                enum:
+                    - booked
+                    - pending
+                    - both
+        X-Request-ID:
+            name: X-Request-ID
+            in: header
+            description: >-
+                ID of the request, unique to the call, as determined by the initiating
+                party.
+            required: true
+            example: 99391c7e-ad88-49ec-a2ad-99ddcb1f7721
+            schema:
+                type: string
+                format: uuid
+        Digest:
+            name: Digest
+            in: header
+            description: >-
+                Is contained if and only if the "Signature" element is contained in the
+                header of the request.
+            schema:
+                type: string
+            required: false
+            example: SHA-256=hl1/Eps8BEQW58FJhDApwJXjGY4nr1ArGDHIT25vq6A=
+        Signature:
+            name: Signature
+            in: header
+            description: >
+                A signature of the request by the TPP on application level. This might
+                be mandated by ASPSP.
+            schema:
+                type: string
+            required: false
+            example: >
+                keyId="SN=9FA1,CA=CN=D-TRUST%20CA%202-1%202015,O=D-Trust%20GmbH,C=DE",algorithm="rsa-sha256",
+                headers="Digest X-Request-ID PSU-ID TPP-Redirect-URI Date",
+                signature="Base64(RSA-SHA256(signing string))"
+        TPP-Signature-Certificate:
+            name: TPP-Signature-Certificate
+            in: header
+            description: |
+                The certificate used for signing the request, in base64 encoding.
+                Must be contained if a signature is contained.
+            schema:
+                type: string
+                format: byte
+            required: false
+        TPP-Redirect-Preferred:
+            name: TPP-Redirect-Preferred
+            in: header
+            description: >
+                If it equals "true", the TPP prefers a redirect over an embedded SCA
+                approach.
+
+                If it equals "false", the TPP prefers not to be redirected for SCA. The
+                ASPSP will then choose between the Embedded or the Decoupled
+
+                SCA approach, depending on the choice of the SCA procedure by the
+                TPP/PSU.
+
+                If the parameter is not used, the ASPSP will choose the SCA approach to
+                be applied depending on the SCA method chosen by the
+
+                TPP/PSU.
+            schema:
+                type: string
+                enum:
+                    - 'true'
+                    - 'false'
+            required: false
+        TPP-Redirect-URI:
+            name: TPP-Redirect-URI
+            in: header
+            description: >
+                URI of the TPP, where the transaction flow shall be redirected to after
+                a Redirect.
+
+
+                Mandated for the Redirect SCA Approach, specifically
+
+                when TPP-Redirect-Preferred equals "true".
+
+                It is recommended to always use this header field.
+
+
+                **Remark for Future:**
+
+                This field might be changed to mandatory in the next version of the
+                specification.
+            schema:
+                type: string
+                format: uri
+            required: false
+        TPP-Nok-Redirect-URI:
+            name: TPP-Nok-Redirect-URI
+            in: header
+            description: >
+                If this URI is contained, the TPP is asking to redirect the transaction
+                flow to this address instead of the TPP-Redirect-URI in case
+
+                of a negative result of the redirect SCA method. This might be ignored
+                by the ASPSP.
+            schema:
+                type: string
+                format: uri
+            required: false
+        TPP-Explicit-Authorisation-Preferred:
+            name: TPP-Explicit-Authorisation-Preferred
+            in: header
+            description: >
+                If it equals "true", the TPP prefers to start the authorisation process
+                separately,
+
+                e.g. because of the usage of a signing basket.
+
+                This preference might be ignored by the ASPSP, if a signing basket is
+                not supported as functionality.
+
+
+                If it equals "false" or if the parameter is not used, there is no
+                preference of the TPP.
+
+                This especially indicates that the TPP assumes a direct authorisation of
+                the transaction in the next step,
+
+                without using a signing basket.
+            schema:
+                type: string
+                enum:
+                    - 'true'
+                    - 'false'
+            required: false
+        TPP-Rejection-NoFunds-Preferred:
+            name: TPP-Rejection-NoFunds-Preferred
+            in: header
+            description: >
+                If it equals "true" then the TPP prefers a rejection of the payment
+                initiation in case the ASPSP is
+
+                providing an integrated confirmation of funds request an the result of
+                this is that not sufficient
+
+                funds are available.
+
+
+                If it equals "false" then the TPP prefers that the ASPSP is dealing with
+                the payment initiation like
+
+                in the ASPSPs online channel, potentially waiting for a certain time
+                period for funds to arrive to initiate the payment.
+
+
+                This parameter might be ignored by the ASPSP.
+            schema:
+                type: string
+                enum:
+                    - 'true'
+                    - 'false'
+            required: false
+    headers:
+        X-Request-ID:
+            description: >-
+                ID of the request, unique to the call, as determined by the initiating
+                party.
+            required: true
+            example: 99391c7e-ad88-49ec-a2ad-99ddcb1f7721
+            schema:
+                type: string
+                format: uuid
+        ASPSP-SCA-Approach:
+            description: >
+                This data element must be contained, if the SCA Approach is already
+                fixed.
+
+                Possible values are
+                  * EMBEDDED
+                  * DECOUPLED
+                  * REDIRECT
+                The OAuth SCA approach will be subsumed by REDIRECT.
+            schema:
+                type: string
+                enum:
+                    - EMBEDDED
+                    - DECOUPLED
+                    - REDIRECT
+                example: EMBEDDED
+            required: false
+        Location:
+            description: |
+                Location of the created resource.
+            schema:
+                type: string
+                format: url
+            required: false
+    responses:
+        OK_200_AccountList:
+            description: OK
+            headers:
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/accountList'
+                    examples:
+                        Example:
+                            $ref: '#/components/examples/accountList'
+        OK_200_AccountDetails:
+            description: OK
+            headers:
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/accountDetails'
+                    examples:
+                        Example:
+                            $ref: '#/components/examples/accountDetails'
+        OK_200_TransactionDetails:
+            description: OK
+            headers:
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/transactionDetails'
+                    examples:
+                        Example:
+                            $ref: '#/components/examples/transactionDetails'
+        OK_200_Balances:
+            description: OK
+            headers:
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/readAccountBalanceResponse-200'
+                    examples:
+                        Example:
+                            $ref: '#/components/examples/balances'
+        OK_200_AccountsTransactions:
+            description: OK
+            headers:
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/transactionsResponse-200_json'
+                    examples:
+                        Example:
+                            $ref: '#/components/examples/transactions'
+                application/text:
+                    schema:
+                        description: >-
+                            Body of the Text response for a successful read transaction list
+                            request.
+
+                            The body has the structure of a MT94x message.
+
+                            The response body consists of an MT940 or MT942 format in a text
+                            structure. The MT942 may include pending payments which are not
+                            yet finally booked. The ASPSP will decide on the format due to the
+                            chosen parameters, specifically on the chosen dates relative to
+                            the time of the request.
+                        oneOf:
+                            - $ref: '#/components/schemas/mt940'
+                            - $ref: '#/components/schemas/mt942'
+        BAD_REQUEST_400_AIS:
+            description: Bad Request
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error400_NG_AIS'
+                application/problem+json:
+                    schema:
+                        $ref: '#/components/schemas/Error400_AIS'
+        UNAUTHORIZED_401_AIS:
+            description: Unauthorized
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error401_NG_AIS'
+                application/problem+json:
+                    schema:
+                        $ref: '#/components/schemas/Error401_AIS'
+        FORBIDDEN_403_AIS:
+            description: Forbidden
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error403_NG_AIS'
+                application/problem+json:
+                    schema:
+                        $ref: '#/components/schemas/Error403_AIS'
+        NOT_FOUND_404_AIS:
+            description: Not found
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error404_NG_AIS'
+                application/problem+json:
+                    schema:
+                        $ref: '#/components/schemas/Error404_AIS'
+        METHOD_NOT_ALLOWED_405_AIS:
+            description: Method Not Allowed
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error405_NG_AIS'
+                application/problem+json:
+                    schema:
+                        $ref: '#/components/schemas/Error405_AIS'
+        NOT_ACCEPTABLE_406_AIS:
+            description: Not Acceptable
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error406_NG_AIS'
+                application/problem+json:
+                    schema:
+                        $ref: '#/components/schemas/Error406_AIS'
+        REQUEST_TIMEOUT_408_AIS:
+            description: Request Timeout
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+        CONFLICT_409_AIS:
+            description: Conflict
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error409_NG_AIS'
+                application/problem+json:
+                    schema:
+                        $ref: '#/components/schemas/Error409_AIS'
+        UNSUPPORTED_MEDIA_TYPE_415_AIS:
+            description: Unsupported Media Type
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+        TOO_MANY_REQUESTS_429_AIS:
+            description: Too Many Requests
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error429_NG_AIS'
+                application/problem+json:
+                    schema:
+                        $ref: '#/components/schemas/Error429_AIS'
+        INTERNAL_SERVER_ERROR_500_AIS:
+            description: Internal Server Error
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+        SERVICE_UNAVAILABLE_503_AIS:
+            description: Service Unavailable
+            headers:
+                Location:
+                    $ref: '#/components/headers/Location'
+                X-Request-ID:
+                    $ref: '#/components/headers/X-Request-ID'
+    examples:
+        uuidExample:
+            value: 99391c7e-ad88-49ec-a2ad-99ddcb1f7721
+        accountDetails:
+            description: Example for Account Details
+            value:
+                account:
+                    resourceId: 00005af0-bc71-c470-0000-5af0bc71c470
+                    iban: DK1299990000223344
+                    currency: DKK
+                    name: Summerhouse
+                    product: Private account
+                    bic: DKNBDKKK
+                    _links:
+                        balances:
+                            href: /v1/accounts/00005af0-bc71-c470-0000-5af0bc71c470/balances
+                        transactions:
+                            href: /v1/accounts/00005af0-bc71-c470-0000-5af0bc71c470/transactions
+        accountList:
+            summary: Account list
+            description: Example for account list
+            value:
+                accounts:
+                    - resourceId: 00005af0-bc71-c470-0000-5af0bc71c470
+                      iban: DK1299990000223344
+                      bban: 99990000223344
+                      currency: DKK
+                      name: Summerhouse
+                      product: Private account
+                      bic: DKNBDKKK
+                      _links:
+                          balances:
+                              href: /v1/accounts/00005af0-bc71-c470-0000-5af0bc71c470/balances
+                          transactions:
+                              href: /v1/accounts/00005af0-bc71-c470-0000-5af0bc71c470/transactions
+                    - resourceId: 00005af1-0604-5ed2-0000-5af106045ed2
+                      iban: DK5099991234567890
+                      bban: 99991234567890
+                      currency: DKK
+                      name: Savings
+                      product: Private account
+                      bic: DKNBDKKK
+                      _links:
+                          balances:
+                              href: /v1/accounts/00005af1-0604-5ed2-0000-5af106045ed2/balances
+                          transactions:
+                              href: /v1/accounts/00005af1-0604-5ed2-0000-5af106045ed2/transactions
+                    - resourceId: 00005af1-418e-08be-0000-5af1418e08be
+                      iban: DK5099992233445566
+                      bban: 99992233445566
+                      currency: DKK
+                      name: Holiday savings
+                      product: Private account
+                      bic: DKNBDKKK
+                      _links:
+                          balances:
+                              href: /v1/accounts/00005af1-418e-08be-0000-5af1418e08be/balances
+                          transactions:
+                              href: /v1/accounts/00005af1-418e-08be-0000-5af1418e08be/transactions
+                    - resourceId: 00005af2-49cb-9eaa-0000-5af249cb9eaa
+                      iban: DK1699996666666666
+                      bban: 99996666666666
+                      currency: DKK
+                      name: Terminated account
+                      product: Private account
+                      bic: DKNBDKKK
+                      _links:
+                          balances:
+                              href: /v1/accounts/00005af2-49cb-9eaa-0000-5af249cb9eaa/balances
+                          transactions:
+                              href: /v1/accounts/00005af2-49cb-9eaa-0000-5af249cb9eaa/transactions
+                    - resourceId: 00005af2-ce40-0a38-0000-5af2ce400a38
+                      iban: DK1999998888888888
+                      bban: 99998888888888
+                      currency: EUR
+                      name: My euro account
+                      product: Euro account
+                      bic: DKNBDKKK
+                      _links:
+                          balances:
+                              href: /v1/accounts/00005af2-ce40-0a38-0000-5af2ce400a38/balances
+                          transactions:
+                              href: /v1/accounts/00005af2-ce40-0a38-0000-5af2ce400a38/transactions
+        balances:
+            description: Example for balances.
+            value:
+                account:
+                    iban: DK1299990000223344
+                balances:
+                    - balanceType: forwardAvailable
+                      balanceAmount:
+                          currency: DKK
+                          amount: '1234.56'
+                    - balanceType: interimAvailable
+                      balanceAmount:
+                          currency: DKK
+                          amount: '1234.56'
+        transactions:
+            description: Example for transaction list
+            value:
+                account:
+                    iban: DK1299990000223344
+                transactions:
+                    booked:
+                        - transactionId: 2018-12-03-22.33.44.000001
+                          bookingDate: '2018-12-03'
+                          valueDate: '2018-12-03'
+                          transactionAmount:
+                              currency: DKK
+                              amount: '-1530.00'
+                          remittanceInformationStructured: Hotels.com
+                        - transactionId: 2019-01-02-10.39.23.773333
+                          bookingDate: '2019-01-02'
+                          valueDate: '2019-01-02'
+                          transactionAmount:
+                              currency: DKK
+                              amount: '1.23'
+                          remittanceInformationStructured: Maximum text is X(35).............X
+                        - transactionId: 2019-02-15-10.42.37.256310
+                          bookingDate: '2019-02-15'
+                          valueDate: '2019-02-15'
+                          transactionAmount:
+                              currency: DKK
+                              amount: '-15.00'
+                          remittanceInformationStructured: 1 stk. kontoudskrift
+                        - transactionId: 2019-02-26-06.44.23.773553
+                          bookingDate: '2019-02-26'
+                          valueDate: '2019-02-26'
+                          transactionAmount:
+                              currency: DKK
+                              amount: '1.23'
+                          remittanceInformationStructured: Transaction number
+        transactionDetails:
+            description: Example for transaction details
+            value:
+                transactionsDetails:
+                    transactionId: 2018-12-03-22.33.44.000001
+                    bookingDate: '2018-12-03'
+                    valueDate: '2018-12-03'
+                    transactionAmount:
+                        currency: DKK
+                        amount: '1530.00'
+                    debtorName: Debtorname
+                    remittanceInformationStructured: Hotels.com
+                    exchangeRate:
+                        - sourceCurrency: EUR
+                          exchangeRate: 7.65
+                          unitCurrency: DKK
+                          targetCurrency: DKK
+                          quotationDate: 2018-11-30T00:00:00.000Z
+        transactionCollection:
+            description: Example for transaction collection
+            value:
+                transactions:
+                    booked:
+                        - transactionId: 0001-01-01-00.00.00.000001
+                          collection: true
+                          collectionId: 2020-03-04-15.02.31.663438
+                          partOfCollection: false
+                          transactionAmount:
+                              amount: '-60.00'
+                              currency: DKK
+
+                        - transactionId: 0001-01-01-00.00.00.000001
+                          collection: true
+                          collectionId: 2020-03-04-15.02.31.672184
+                          partOfCollection: true
+                          partOfCollectionId: 2020-03-04-15.02.31.663438
+                          transactionAmount:
+                              amount: '-60.00'
+                              currency: DKK
+
+                        - transactionId: 2020-03-04-15.02.31.717246
+                          collection: false
+                          partOfCollection: true
+                          partOfCollectionId: 2020-03-04-15.02.31.672184
+                          transactionAmount:
+                              amount: '-10.00'
+                              currency: DKK
+
+                        - transactionId: 2020-03-04-15.02.31.776086
+                          collection: false
+                          partOfCollection: true
+                          partOfCollectionId: 2020-03-04-15.02.31.672184
+                          transactionAmount:
+                              amount: '-20.00'
+                              currency: "DKK"
+
+                        - transactionId: 2020-03-04-15.02.31.784794
+                          collection: false
+                          partOfCollection: true
+                          partOfCollectionId: 2020-03-04-15.02.31.672184
+                          transactionAmount:
+                              amount: '-30.00'
+                              currency: DKK
+
+#####################################################
+# Global security options
+#####################################################
+security:
+    - ApiKeyAuth: []
+tags:
+    - name: Account Information
+      description: ''
+    - name: Account Balance
+      description: ''
+    - name: Account Transaction
+      description: ''

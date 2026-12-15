@@ -1,0 +1,1985 @@
+openapi: 3.0.1
+info:
+  title: CONSENT API
+  version: 1.2.1
+  description: |
+    # Summary
+    ## Services
+    The Consent API offers the following services
+      * Create consent and consent authorisation.
+      * Read consent and consent authorisation details and status.
+      * Delete consent.
+
+    The consent is needed to be able to access account information and are given from a PSU to a TPP.
+
+    The API follows the Berlin group standard version 1.3 (errata included).
+
+    Examples uses the same mock-data as the sandbox environment.
+
+    OBS. The total size of headers must not exceed 32 KB.
+
+    ## Security
+    All endpoints uses an 2-leg token (BearerAuthOAuth).
+    
+    The consent authorisation needs to be created explicit to use in the
+    standard redirect OAuth2 flow.
+    
+    ## Version history
+    ### Version 1.2.0 (18-09-2025)
+      * Changed bankdomains
+    ### Version 1.1.x
+      * Headers total size max 32 KB
+      * Support link updated
+      * Removed unused PSU headers
+      * Added SLA / SLO
+      * The global consent now contains 2 options:
+        - allAccounts (the account owner name are not exposed on the AIS-part) 
+        - allAccountsWithOwnerName (the account owner name are exposed on the AIS-part) 
+    ### Version 1.0 (14.03.2019)
+      * First Version
+
+  contact:
+    name: Contact
+    url: 'https://bankdata.dk/developers/'
+externalDocs:
+  description: External Documentation
+  url: 'https://bankdata.dk/developers/'
+servers:
+  - url: 'https://{bankdomain-prod}/openbanking-consent'
+    variables:
+      bankdomain-prod:
+        default: cert-api.sydbank.dk
+        enum:
+          - cert-api.sydbank.dk
+          - cert-api.jyskebank.dk
+          - cert-api.djurslandsbank.dk
+          - cert-api.kreditbanken.dk
+          - cert-api.landbobanken.dk
+          - cert-api.skjernbank.dk
+          - cert-api.spks.dk
+  - url: 'https://{bankdomain-sandbox}/openbanking-consent'
+    variables:
+      bankdomain-sandbox:
+        default: sandbox-cert-api.sydbank.dk
+        enum:
+          - sandbox-cert-api.sydbank.dk
+          - sandbox-cert-api.jyskebank.dk
+          - sandbox-cert-api.djurslandsbank.dk
+          - sandbox-cert-api.kreditbanken.dk
+          - sandbox-cert-api.landbobanken.dk
+          - sandbox-cert-api.skjernbank.dk
+          - sandbox-cert-api.spks.dk
+paths:
+  /v1/consents:
+    post:
+      summary: Create consent
+      description: |
+        This method creates a consent resource, confirming access rights for
+        accounts.
+      operationId: createConsent
+      tags:
+        - Consent Service
+      security:
+        - OAuth2Auth: [aisprepare]
+      parameters:
+        - $ref: '#/components/parameters/X-Request-ID'
+        - $ref: '#/components/parameters/Digest'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/TPP-Signature-Certificate'
+        - $ref: '#/components/parameters/TPP-Redirect-Preferred'
+        - $ref: '#/components/parameters/TPP-Redirect-URI'
+        - $ref: '#/components/parameters/TPP-Nok-Redirect-URI'
+        - $ref: '#/components/parameters/TPP-Explicit-Authorisation-Preferred'
+      requestBody:
+        $ref: '#/components/requestBodies/consents'
+      responses:
+        '201':
+          $ref: '#/components/responses/CREATED_201_Consents'
+        '400':
+          $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN_403_AIS'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND_404_AIS'
+        '405':
+          $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+        '406':
+          $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+        '408':
+          $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+        '409':
+          $ref: '#/components/responses/CONFLICT_409_AIS'
+        '415':
+          $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+      x-dk-bankdata-slo:
+        response-time-ms: "130"
+      x-dk-bankdata-sla:
+        response-time-ms: "300"
+  '/v1/consents/{consentId}':
+    get:
+      summary: Read Consent Details
+      description: |
+        Returns the content of an account information consent object.
+      operationId: getConsentInformation
+      tags:
+        - Consent Service
+      security:
+        - OAuth2Auth: [aisprepare]
+      parameters:
+        - $ref: '#/components/parameters/consentId_PATH'
+        - $ref: '#/components/parameters/X-Request-ID'
+        - $ref: '#/components/parameters/Digest'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/TPP-Signature-Certificate'
+      responses:
+        '200':
+          $ref: '#/components/responses/OK_200_ConsentInformation'
+        '400':
+          $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN_403_AIS'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND_404_AIS'
+        '405':
+          $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+        '406':
+          $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+        '408':
+          $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+        '409':
+          $ref: '#/components/responses/CONFLICT_409_AIS'
+        '415':
+          $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+      x-dk-bankdata-slo:
+        response-time-ms: "100"
+      x-dk-bankdata-sla:
+        response-time-ms: "300"
+    delete:
+      summary: Delete Consent
+      description: The TPP can delete an account information consent object if needed.
+      operationId: deleteConsent
+      tags:
+        - Consent Service
+      security:
+        - OAuth2Auth: [aisprepare]
+      parameters:
+        - $ref: '#/components/parameters/consentId_PATH'
+        - $ref: '#/components/parameters/X-Request-ID'
+        - $ref: '#/components/parameters/Digest'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/TPP-Signature-Certificate'
+      responses:
+        '204':
+          $ref: '#/components/responses/NO_CONTENT_204_Consents'
+        '400':
+          $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN_403_AIS'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND_404_AIS'
+        '405':
+          $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+        '406':
+          $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+        '408':
+          $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+        '409':
+          $ref: '#/components/responses/CONFLICT_409_AIS'
+        '415':
+          $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+      x-dk-bankdata-slo:
+        response-time-ms: "200"
+      x-dk-bankdata-sla:
+        response-time-ms: "300"
+  '/v1/consents/{consentId}/status':
+    get:
+      summary: Read Consent status
+      description: Read the status of an account information consent resource.
+      operationId: getConsentStatus
+      tags:
+        - Consent Service
+      security:
+        - OAuth2Auth: [aisprepare]
+      parameters:
+        - $ref: '#/components/parameters/consentId_PATH'
+        - $ref: '#/components/parameters/X-Request-ID'
+        - $ref: '#/components/parameters/Digest'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/TPP-Signature-Certificate'
+      responses:
+        '200':
+          $ref: '#/components/responses/OK_200_ConsentStatus'
+        '400':
+          $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN_403_AIS'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND_404_AIS'
+        '405':
+          $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+        '406':
+          $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+        '408':
+          $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+        '409':
+          $ref: '#/components/responses/CONFLICT_409_AIS'
+        '415':
+          $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+      x-dk-bankdata-slo:
+        response-time-ms: "200"
+      x-dk-bankdata-sla:
+        response-time-ms: "300"
+  '/v1/consents/{consentId}/authorisations':
+    post:
+      summary: Create authorisation for a consent
+      description: |
+        Create an authorisation sub-resource and start the authorisation process
+        of a consent.
+      operationId: startConsentAuthorisation
+      tags:
+        - Consent Service
+      security:
+        - OAuth2Auth: [aisprepare]
+      parameters:
+        - $ref: '#/components/parameters/consentId_PATH'
+        - $ref: '#/components/parameters/X-Request-ID'
+        - $ref: '#/components/parameters/Digest'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/TPP-Signature-Certificate'
+        - $ref: '#/components/parameters/TPP-Redirect-Preferred'
+        - $ref: '#/components/parameters/TPP-Redirect-URI'
+        - $ref: '#/components/parameters/TPP-Nok-Redirect-URI'
+      requestBody:
+        description: Always use an empty request.
+        content:
+          application/json:
+            schema:
+              {}
+      responses:
+        '201':
+          $ref: '#/components/responses/CREATED_201_StartScaProcess'
+        '400':
+          $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN_403_AIS'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND_404_AIS'
+        '405':
+          $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+        '406':
+          $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+        '408':
+          $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+        '409':
+          $ref: '#/components/responses/CONFLICT_409_AIS'
+        '415':
+          $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+      x-dk-bankdata-slo:
+        response-time-ms: "70"
+      x-dk-bankdata-sla:
+        response-time-ms: "300"
+  '/v1/consents/{consentId}/authorisations/{authorisationId}':
+    get:
+      summary: Read authorisation status for a consent.
+      description: |
+        Returns the status of a consent authorisation sub-resource.
+      operationId: getConsentScaStatus
+      tags:
+        - Consent Service
+      security:
+        - OAuth2Auth: [aisprepare]
+      parameters:
+        - $ref: '#/components/parameters/consentId_PATH'
+        - $ref: '#/components/parameters/authorisationId'
+        - $ref: '#/components/parameters/X-Request-ID'
+        - $ref: '#/components/parameters/Digest'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/TPP-Signature-Certificate'
+      responses:
+        '200':
+          $ref: '#/components/responses/OK_200_ScaStatus'
+        '400':
+          $ref: '#/components/responses/BAD_REQUEST_400_AIS'
+        '401':
+          $ref: '#/components/responses/UNAUTHORIZED_401_AIS'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN_403_AIS'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND_404_AIS'
+        '405':
+          $ref: '#/components/responses/METHOD_NOT_ALLOWED_405_AIS'
+        '406':
+          $ref: '#/components/responses/NOT_ACCEPTABLE_406_AIS'
+        '408':
+          $ref: '#/components/responses/REQUEST_TIMEOUT_408_AIS'
+        '409':
+          $ref: '#/components/responses/CONFLICT_409_AIS'
+        '415':
+          $ref: '#/components/responses/UNSUPPORTED_MEDIA_TYPE_415_AIS'
+        '429':
+          $ref: '#/components/responses/TOO_MANY_REQUESTS_429_AIS'
+        '500':
+          $ref: '#/components/responses/INTERNAL_SERVER_ERROR_500_AIS'
+        '503':
+          $ref: '#/components/responses/SERVICE_UNAVAILABLE_503_AIS'
+      x-dk-bankdata-slo:
+        response-time-ms: "200"
+      x-dk-bankdata-sla:
+        response-time-ms: "300"
+components:
+  securitySchemes:
+    BearerAuthOAuth:
+      description: |
+        Bearer Token.
+
+        Contained an OAuth2 based authentication.
+      type: http
+      scheme: bearer
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+    OAuth2Auth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://{bankdomain-sandbox}/authorize
+          tokenUrl: https://{bankdomain-sandbox}/oauth-token
+          scopes:
+            aisprepare: Grants aisprepare access
+
+  schemas:
+    authorisationId:
+      description: Resource identification of the related authorisation
+      type: string
+      example: 1f588ed1-6c85-4736-9435-85576285152c
+    authenticationMethodId:
+      description: |
+        An identification provided for the later identification of
+        the authorisation. Is the same as the authorisationId.
+      type: string
+      maxLength: 35
+      example: 1f588ed1-6c85-4736-9435-85576285152c
+    consentId:
+      description: |
+        ID of the corresponding consent object as returned by an Account
+        Information Consent Request.
+      type: string
+    scaStatus:
+      description: |
+        This data element is containing information about the status of the SCA
+        method applied.
+
+        The following codes are defined for this data type.
+          * 'scaMethodSelected':
+            This is the first status to be reported instead of 'received'.
+            The SCA method is chosen implicitly since only one SCA method is available.
+          * 'started':
+            The addressed SCA routine has been started.
+          * 'finalised':
+            The SCA routine has been finalised successfully.
+          * 'failed':
+            The SCA routine failed
+          * 'exempted':
+            SCA was exempted for the related transaction, the related authorisation is successful.
+      type: string
+      enum:
+        - scaMethodSelected
+        - started
+        - finalised
+        - failed
+        - exempted
+      example: scaMethodSelected
+    consentStatus:
+      description: |
+        This is the overall lifecycle status of the consent.
+
+        Valid values are:
+          - 'received': The consent data has been received and are technically correct.
+            The data is not authorised yet.
+          - 'rejected': The consent data has been rejected e.g. since no successful authorisation has taken place.
+          - 'valid': The consent is accepted and valid for GET account data calls and others as specified in the consent object.
+          - 'expired': The consent has expired.
+          - 'terminatedByTpp': The corresponding TPP has terminated the consent by applying the DELETE method to the consent resource.
+      type: string
+      enum:
+        - received
+        - rejected
+        - valid
+        - expired
+        - terminatedByTpp
+    recurringIndicator:
+      description: |
+        "true", if the consent is for recurring access to the account data.
+
+        "false", if the consent is for one access to the account data.
+      type: boolean
+      example: false
+    chosenScaMethod:
+      $ref: '#/components/schemas/authenticationObject'
+    authenticationType:
+      description: |
+        Type of the authentication method.
+          - 'SMS_OTP': An SCA method, where an OTP linked to the transaction to be authorised is sent to the PSU through a SMS channel.
+          - 'CHIP_OTP': An SCA method, where an OTP is generated by a chip card, e.g. an TOP derived from an EMV cryptogram.
+            To contact the card, the PSU normally needs a (handheld) device.
+            With this device, the PSU either reads the challenging data through a visual interface like flickering or
+            the PSU types in the challenge through the device key pad.
+            The device then derives an OTP from the challenge data and displays the OTP to the PSU.
+          - 'PHOTO_OTP': An SCA method, where the challenge is a QR code or similar encoded visual data
+            which can be read in by a consumer device or specific mobile app.
+            The device resp. the specific app than derives an OTP from the visual challenge data and displays
+            the OTP to the PSU.
+          - 'PUSH_OTP': An OTP is pushed to a dedicated authentication APP and displayed to the PSU.
+          - 'NEMID_OTP': NEMID_OTP are always used.
+      type: string
+      enum:
+        - SMS_OTP
+        - CHIP_OTP
+        - PHOTO_OTP
+        - PUSH_OTP
+        - NEMID_OTP
+    authenticationObject:
+      description: |
+        Authentication Object
+      type: object
+      required:
+        - authenticationType
+        - authenticationMethodId
+      properties:
+        authenticationType:
+          $ref: '#/components/schemas/authenticationType'
+        authenticationVersion:
+          description: |
+            Depending on the "authenticationType".
+
+            This version can be used by differentiating authentication tools
+            used within performing OTP generation in the same authentication
+            type. Not used.
+          type: string
+        authenticationMethodId:
+          $ref: '#/components/schemas/authenticationMethodId'
+        name:
+          description: >
+            Contained the Id of the authorisation used to start the OAuth
+            process. Not used.
+          type: string
+        explanation:
+          description: |
+            Detailed information about the SCA method for the PSU. Not used.
+          type: string
+    hrefType:
+      description: Link to a resource
+      type: object
+      properties:
+        href:
+          $ref: '#/components/schemas/hrefEntry'
+    hrefEntry:
+      description: Link to a resource
+      type: string
+      example: /v1/consents/58775def-7444-4c65-87e0-fd131ec5fec5
+    accountReference:
+      description: |
+        Reference to an account by either
+          * IBAN, of a payment account, or
+          * BBAN, of a payment account
+      type: object
+      properties:
+        iban:
+          $ref: '#/components/schemas/iban'
+        bban:
+          $ref: '#/components/schemas/bban'
+        currency:
+          $ref: '#/components/schemas/currencyCode'
+    accountAccess:
+      description: |
+        Requested access services for a consent.
+      type: object
+      properties:
+        accounts:
+          description: |
+            Is asking for detailed account information. The array must be empty.
+            Dedicated consent is not used, only global (allPsd2).
+          type: array
+          items:
+            $ref: '#/components/schemas/accountReference'
+        balances:
+          description: |
+            Is asking for balances of the addressed accounts. The array must be
+            empty. Dedicated consent is not used, only global (allPsd2).
+          type: array
+          items:
+            $ref: '#/components/schemas/accountReference'
+        transactions:
+          description: |
+            Is asking for transactions of the addressed accounts. The array must
+            be empty. Dedicated consent is not used, only global (allPsd2).
+          type: array
+          items:
+            $ref: '#/components/schemas/accountReference'
+        availableAccounts:
+          description: |
+            Only the values "allAccounts" or "allAccountsWithBalances" is
+            allowed. Not used, only global consent (allpsd2).
+          type: string
+          enum:
+            - allAccounts
+            - allAccountsWithBalances
+        allPsd2:
+          description: |
+            Global consent are the only consent model used.
+            
+            allAccounts means: The account owner name are not exposed on the AIS-part. 
+            
+            allAccountsWithOwnerName means: The account owner name are exposed on the AIS-part.
+          type: string
+          enum:
+            - allAccounts
+            - allAccountsWithOwnerName
+    bban:
+      description: |
+        Basic Bank Account Number (BBAN) Identifier.
+      type: string
+      pattern: '[a-zA-Z0-9]{1,30}'
+      example: 99990000223344
+    iban:
+      type: string
+      description: IBAN of an account
+      pattern: '[A-Z]{2,2}[0-9]{2,2}[a-zA-Z0-9]{1,30}'
+      example: DK1299990000223344
+    currencyCode:
+      description: |
+        ISO 4217 Alpha 3 currency code
+      type: string
+      pattern: '[A-Z]{3}'
+      example: EUR
+    frequencyPerDay:
+      description: |
+        This field indicates the requested maximum frequency for an access
+        without PSU involvement per day.
+
+        For a one-off access, this attribute is set to "1".
+      type: integer
+      example: 4
+      minimum: 1
+      exclusiveMinimum: false
+    psuMessageText:
+      description: Text to be displayed to the PSU
+      type: string
+      maxLength: 512
+    validUntil:
+      description: |
+        This parameter is requesting a valid until date for the requested
+        consent.
+
+        The content date is in ISO-Date Format, e.g. 2017-10-30.
+
+        Future dates might get adjusted.
+
+
+        If a maximal available date is requested, a date in far future is to be
+        used: "9999-12-31".
+
+        In both cases the consent object to be retrieved by the GET Consent
+        Request will contain the adjusted date.
+      type: string
+      format: date
+      example: '2020-12-31'
+    lastActionDate:
+      description: |
+        This date is containing the date of the last action on the consent
+        object either through
+
+        the XS2A interface or the PSU/ASPSP interface having an impact on the
+        status.
+      type: string
+      format: date
+      example: '2018-07-01'
+    consents:
+      description: |
+        Content of the body of a consent request.
+      type: object
+      required:
+        - access
+        - recurringIndicator
+        - validUntil
+        - frequencyPerDay
+      properties:
+        access:
+          $ref: '#/components/schemas/accountAccess'
+        recurringIndicator:
+          $ref: '#/components/schemas/recurringIndicator'
+        validUntil:
+          $ref: '#/components/schemas/validUntil'
+        frequencyPerDay:
+          $ref: '#/components/schemas/frequencyPerDay'
+        combinedServiceIndicator:
+          description: |
+            If "true" indicates that a payment initiation service will be
+            addressed in the same "session". Is not used.
+          type: boolean
+          example: false
+    scaStatusResponse:
+      description: Body of the JSON response with SCA Status
+      type: object
+      properties:
+        scaStatus:
+          $ref: '#/components/schemas/scaStatus'
+    startScaprocessResponse:
+      description: Body of the JSON response for a Start SCA authorisation request.
+      type: object
+      required:
+        - scaStatus
+        - _links
+      properties:
+        scaStatus:
+          $ref: '#/components/schemas/scaStatus'
+        chosenScaMethod:
+          $ref: '#/components/schemas/chosenScaMethod'
+        _links:
+          $ref: '#/components/schemas/_linksStartScaProcess'
+        psuMessage:
+          $ref: '#/components/schemas/psuMessageText'
+    consentsResponse-201:
+      description: >-
+        Body of the JSON response for a successful consent request. Information
+        about the scaMethod is not a part of this response. It's a part of the
+        authorisation response.
+      type: object
+      required:
+        - consentStatus
+        - consentId
+        - _links
+      properties:
+        consentStatus:
+          $ref: '#/components/schemas/consentStatus'
+        consentId:
+          $ref: '#/components/schemas/consentId'
+        _links:
+          $ref: '#/components/schemas/_linksConsents'
+        message:
+          description: >-
+            Text to be displayed to the PSU, e.g. in a Decoupled SCA Approach.
+            Not used.
+          type: string
+          maxLength: 512
+    consentStatusResponse-200:
+      description: |
+        Body of the JSON response for a successful get status request for a
+        consent.
+      type: object
+      required:
+        - consentStatus
+      properties:
+        consentStatus:
+          $ref: '#/components/schemas/consentStatus'
+    consentInformationResponse-200_json:
+      description: Body of the JSON response for a successfull get consent request.
+      type: object
+      required:
+        - access
+        - recurringIndicator
+        - validUntil
+        - frequencyPerDay
+        - lastActionDate
+        - consentStatus
+      properties:
+        access:
+          $ref: '#/components/schemas/accountAccess'
+        recurringIndicator:
+          $ref: '#/components/schemas/recurringIndicator'
+        validUntil:
+          $ref: '#/components/schemas/validUntil'
+        frequencyPerDay:
+          $ref: '#/components/schemas/frequencyPerDay'
+        lastActionDate:
+          $ref: '#/components/schemas/lastActionDate'
+        consentStatus:
+          $ref: '#/components/schemas/consentStatus'
+    _linksAll:
+      description: |
+        A _link object with all availabel link types.
+      type: object
+      properties:
+        scaOAuth:
+          $ref: '#/components/schemas/hrefType'
+        startAuthorisation:
+          $ref: '#/components/schemas/hrefType'
+        self:
+          $ref: '#/components/schemas/hrefType'
+        status:
+          $ref: '#/components/schemas/hrefType'
+        first:
+          $ref: '#/components/schemas/hrefType'
+        next:
+          $ref: '#/components/schemas/hrefType'
+        previous:
+          $ref: '#/components/schemas/hrefType'
+        last:
+          $ref: '#/components/schemas/hrefType'
+    _linksStartScaProcess:
+      description: |
+        A hyperlink to be recognised by the TPP to start the scaprocess.
+        - scaOAuth: Absolut link.
+        - scaStatus: Relative links.
+      type: object
+      properties:
+        scaOAuth:
+          $ref: '#/components/schemas/hrefType'
+        scaStatus:
+          $ref: '#/components/schemas/hrefType'
+    _linksConsents:
+      description: |
+        A list of hyperlinks to be recognised by the TPP.
+        All relative links.
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/hrefType'
+        status:
+          $ref: '#/components/schemas/hrefType'
+        startAuthorisation:
+          $ref: '#/components/schemas/hrefType'
+    tppMessageCategory:
+      description: Category of the TPP message category
+      type: string
+      enum:
+        - ERROR
+        - WARNING
+    MessageCode400_AIS:
+      description: Message codes defined for AIS for HTTP Error code 400 (BAD_REQUEST).
+      type: string
+      enum:
+        - FORMAT_ERROR
+        - PARAMETER_NOT_CONSISTENT
+        - PARAMETER_NOT_SUPPORTED
+        - SERVICE_INVALID
+        - RESOURCE_UNKNOWN
+        - RESOURCE_EXPIRED
+        - RESOURCE_BLOCKED
+        - TIMESTAMP_INVALID
+        - PERIOD_INVALID
+        - SCA_METHOD_UNKNOWN
+        - CONSENT_UNKNOWN
+        - SESSIONS_NOT_SUPPORTED
+    MessageCode401_AIS:
+      description: Message codes defined for AIS for HTTP Error code 401 (UNAUTHORIZED).
+      type: string
+      enum:
+        - CERTIFICATE_INVALID
+        - CERTIFICATE_EXPIRED
+        - CERTIFICATE_BLOCKED
+        - CERTIFICATE_REVOKE
+        - CERTIFICATE_MISSING
+        - SIGNATURE_INVALID
+        - SIGNATURE_MISSING
+        - CORPORATE_ID_INVALID
+        - PSU_CREDENTIALS_INVALID
+        - CONSENT_INVALID
+        - CONSENT_EXPIRED
+        - TOKEN_UNKNOWN
+        - TOKEN_INVALID
+        - TOKEN_EXPIRED
+    MessageCode403_AIS:
+      description: Message codes defined for AIS for HTTP Error code 403 (FORBIDDEN).
+      type: string
+      enum:
+        - CONSENT_UNKNOWN
+        - SERVICE_BLOCKED
+        - RESOURCE_UNKNOWN
+        - RESOURCE_EXPIRED
+    MessageCode404_AIS:
+      description: Message codes defined for AIS for HTTP Error code 404 (NOT FOUND).
+      type: string
+      enum:
+        - RESOURCE_UNKNOWN
+    MessageCode405_AIS:
+      description: >-
+        Message codes defined for AIS for HTTP Error code 405 (METHOD NOT
+        ALLOWED).
+      type: string
+      enum:
+        - SERVICE_INVALID
+    MessageCode406_AIS:
+      description: Message codes defined for AIS for HTTP Error code 406 (NOT ACCEPTABLE).
+      type: string
+      enum:
+        - REQUESTED_FORMATS_INVALID
+    MessageCode409_AIS:
+      description: Message codes defined for AIS for HTTP Error code 409 (CONFLICT).
+      type: string
+      enum:
+        - STATUS_INVALID
+    MessageCode429_AIS:
+      description: Message codes for HTTP Error code 429 (TOO MANY REQUESTS).
+      type: string
+      enum:
+        - ACCESS_EXCEEDED
+    tppMessageText:
+      description: Additional explaining text to the TPP.
+      type: string
+      maxLength: 512
+    tppMessage400_AIS:
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          $ref: '#/components/schemas/tppMessageCategory'
+        code:
+          $ref: '#/components/schemas/MessageCode400_AIS'
+        path:
+          type: string
+        text:
+          $ref: '#/components/schemas/tppMessageText'
+    tppMessage401_AIS:
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          $ref: '#/components/schemas/tppMessageCategory'
+        code:
+          $ref: '#/components/schemas/MessageCode401_AIS'
+        path:
+          type: string
+        text:
+          $ref: '#/components/schemas/tppMessageText'
+    tppMessage403_AIS:
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          $ref: '#/components/schemas/tppMessageCategory'
+        code:
+          $ref: '#/components/schemas/MessageCode403_AIS'
+        path:
+          type: string
+        text:
+          $ref: '#/components/schemas/tppMessageText'
+    tppMessage404_AIS:
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          $ref: '#/components/schemas/tppMessageCategory'
+        code:
+          $ref: '#/components/schemas/MessageCode404_AIS'
+        path:
+          type: string
+        text:
+          $ref: '#/components/schemas/tppMessageText'
+    tppMessage405_AIS:
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          $ref: '#/components/schemas/tppMessageCategory'
+        code:
+          $ref: '#/components/schemas/MessageCode405_AIS'
+        path:
+          type: string
+        text:
+          $ref: '#/components/schemas/tppMessageText'
+    tppMessage406_AIS:
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          $ref: '#/components/schemas/tppMessageCategory'
+        code:
+          $ref: '#/components/schemas/MessageCode406_AIS'
+        path:
+          type: string
+        text:
+          $ref: '#/components/schemas/tppMessageText'
+    tppMessage409_AIS:
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          $ref: '#/components/schemas/tppMessageCategory'
+        code:
+          $ref: '#/components/schemas/MessageCode409_AIS'
+        path:
+          type: string
+        text:
+          $ref: '#/components/schemas/tppMessageText'
+    tppMessage429_AIS:
+      type: object
+      required:
+        - category
+        - code
+      properties:
+        category:
+          $ref: '#/components/schemas/tppMessageCategory'
+        code:
+          $ref: '#/components/schemas/MessageCode429_AIS'
+        path:
+          type: string
+        text:
+          $ref: '#/components/schemas/tppMessageText'
+    tppErrorTitle:
+      description: |
+        Short human readable description of error type.
+        Could be in local language.
+        To be provided by ASPSPs.
+      type: string
+      maxLength: 70
+    tppErrorDetail:
+      description: >
+        Detailed human readable text specific to this instance of the error.
+
+        XPath might be used to point to the issue generating the error in
+        addition.
+
+        Remark for Future: In future, a dedicated field might be introduced for
+        the XPath.
+      type: string
+      maxLength: 512
+    Error400_AIS:
+      description: >
+        Standardised definition of reporting error information according to
+        [RFC7807]
+
+        in case of a HTTP error code 400 for AIS.
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          description: >
+            A URI reference [RFC3986] that identifies the problem type.
+
+            Remark For Future: These URI will be provided by NextGenPSD2 in
+            future.
+          type: string
+          format: uri
+          maxLength: 70
+        title:
+          description: |
+            Short human readable description of error type.
+            Could be in local language.
+            To be provided by ASPSPs.
+          type: string
+          maxLength: 70
+        detail:
+          description: >
+            Detailed human readable text specific to this instance of the error.
+
+            XPath might be used to point to the issue generating the error in
+            addition.
+
+            Remark for Future: In future, a dedicated field might be introduced
+            for the XPath.
+          type: string
+          maxLength: 512
+        code:
+          $ref: '#/components/schemas/MessageCode400_AIS'
+        additionalErrors:
+          description: |
+            Array of Error Information Blocks.
+
+            Might be used if more than one error is to be communicated
+          type: array
+          items:
+            description: >-
+              This is a data element to support the declaration of additional
+              errors in the context of [RFC7807].
+            type: object
+            required:
+              - code
+            properties:
+              title:
+                $ref: '#/components/schemas/tppErrorTitle'
+              detail:
+                $ref: '#/components/schemas/tppErrorDetail'
+              code:
+                $ref: '#/components/schemas/MessageCode400_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error401_AIS:
+      description: >
+        Standardised definition of reporting error information according to
+        [RFC7807]
+
+        in case of a HTTP error code 401 for AIS.
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          description: >
+            A URI reference [RFC3986] that identifies the problem type.
+
+            Remark For Future: These URI will be provided by NextGenPSD2 in
+            future.
+          type: string
+          format: uri
+          maxLength: 70
+        title:
+          description: |
+            Short human readable description of error type.
+            Could be in local language.
+            To be provided by ASPSPs.
+          type: string
+          maxLength: 70
+        detail:
+          description: >
+            Detailed human readable text specific to this instance of the error.
+
+            XPath might be used to point to the issue generating the error in
+            addition.
+
+            Remark for Future: In future, a dedicated field might be introduced
+            for the XPath.
+          type: string
+          maxLength: 512
+        code:
+          $ref: '#/components/schemas/MessageCode401_AIS'
+        additionalErrors:
+          description: |
+            Array of Error Information Blocks.
+
+            Might be used if more than one error is to be communicated
+          type: array
+          items:
+            description: >-
+              This is a data element to support the declaration of additional
+              errors in the context of [RFC7807].
+            type: object
+            required:
+              - code
+            properties:
+              title:
+                $ref: '#/components/schemas/tppErrorTitle'
+              detail:
+                $ref: '#/components/schemas/tppErrorDetail'
+              code:
+                $ref: '#/components/schemas/MessageCode401_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error403_AIS:
+      description: >
+        Standardised definition of reporting error information according to
+        [RFC7807]
+
+        in case of a HTTP error code 403 for AIS.
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          description: >
+            A URI reference [RFC3986] that identifies the problem type.
+
+            Remark For Future: These URI will be provided by NextGenPSD2 in
+            future.
+          type: string
+          format: uri
+          maxLength: 70
+        title:
+          description: |
+            Short human readable description of error type.
+            Could be in local language.
+            To be provided by ASPSPs.
+          type: string
+          maxLength: 70
+        detail:
+          description: >
+            Detailed human readable text specific to this instance of the error.
+
+            XPath might be used to point to the issue generating the error in
+            addition.
+
+            Remark for Future: In future, a dedicated field might be introduced
+            for the XPath.
+          type: string
+          maxLength: 512
+        code:
+          $ref: '#/components/schemas/MessageCode403_AIS'
+        additionalErrors:
+          description: |
+            Array of Error Information Blocks.
+
+            Might be used if more than one error is to be communicated
+          type: array
+          items:
+            description: >-
+              This is a data element to support the declaration of additional
+              errors in the context of [RFC7807].
+            type: object
+            required:
+              - code
+            properties:
+              title:
+                $ref: '#/components/schemas/tppErrorTitle'
+              detail:
+                $ref: '#/components/schemas/tppErrorDetail'
+              code:
+                $ref: '#/components/schemas/MessageCode403_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error404_AIS:
+      description: >
+        Standardised definition of reporting error information according to
+        [RFC7807]
+
+        in case of a HTTP error code 404 for AIS.
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          description: >
+            A URI reference [RFC3986] that identifies the problem type.
+
+            Remark For Future: These URI will be provided by NextGenPSD2 in
+            future.
+          type: string
+          format: uri
+          maxLength: 70
+        title:
+          description: |
+            Short human readable description of error type.
+            Could be in local language.
+            To be provided by ASPSPs.
+          type: string
+          maxLength: 70
+        detail:
+          description: >
+            Detailed human readable text specific to this instance of the error.
+
+            XPath might be used to point to the issue generating the error in
+            addition.
+
+            Remark for Future: In future, a dedicated field might be introduced
+            for the XPath.
+          type: string
+          maxLength: 512
+        code:
+          $ref: '#/components/schemas/MessageCode404_AIS'
+        additionalErrors:
+          description: |
+            Array of Error Information Blocks.
+
+            Might be used if more than one error is to be communicated
+          type: array
+          items:
+            description: >-
+              This is a data element to support the declaration of additional
+              errors in the context of [RFC7807].
+            type: object
+            required:
+              - code
+            properties:
+              title:
+                $ref: '#/components/schemas/tppErrorTitle'
+              detail:
+                $ref: '#/components/schemas/tppErrorDetail'
+              code:
+                $ref: '#/components/schemas/MessageCode404_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error405_AIS:
+      description: >
+        Standardised definition of reporting error information according to
+        [RFC7807]
+
+        in case of a HTTP error code 405 for AIS.
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          description: >
+            A URI reference [RFC3986] that identifies the problem type.
+
+            Remark For Future: These URI will be provided by NextGenPSD2 in
+            future.
+          type: string
+          format: uri
+          maxLength: 70
+        title:
+          description: |
+            Short human readable description of error type.
+            Could be in local language.
+            To be provided by ASPSPs.
+          type: string
+          maxLength: 70
+        detail:
+          description: >
+            Detailed human readable text specific to this instance of the error.
+
+            XPath might be used to point to the issue generating the error in
+            addition.
+
+            Remark for Future: In future, a dedicated field might be introduced
+            for the XPath.
+          type: string
+          maxLength: 512
+        code:
+          $ref: '#/components/schemas/MessageCode405_AIS'
+        additionalErrors:
+          description: |
+            Array of Error Information Blocks.
+
+            Might be used if more than one error is to be communicated
+          type: array
+          items:
+            description: >-
+              This is a data element to support the declaration of additional
+              errors in the context of [RFC7807].
+            type: object
+            required:
+              - code
+            properties:
+              title:
+                $ref: '#/components/schemas/tppErrorTitle'
+              detail:
+                $ref: '#/components/schemas/tppErrorDetail'
+              code:
+                $ref: '#/components/schemas/MessageCode405_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error406_AIS:
+      description: >
+        Standardised definition of reporting error information according to
+        [RFC7807]
+
+        in case of a HTTP error code 406 for AIS.
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          description: >
+            A URI reference [RFC3986] that identifies the problem type.
+
+            Remark For Future: These URI will be provided by NextGenPSD2 in
+            future.
+          type: string
+          format: uri
+          maxLength: 70
+        title:
+          description: |
+            Short human readable description of error type.
+            Could be in local language.
+            To be provided by ASPSPs.
+          type: string
+          maxLength: 70
+        detail:
+          description: >
+            Detailed human readable text specific to this instance of the error.
+
+            XPath might be used to point to the issue generating the error in
+            addition.
+
+            Remark for Future: In future, a dedicated field might be introduced
+            for the XPath.
+          type: string
+          maxLength: 512
+        code:
+          $ref: '#/components/schemas/MessageCode406_AIS'
+        additionalErrors:
+          description: |
+            Array of Error Information Blocks.
+
+            Might be used if more than one error is to be communicated
+          type: array
+          items:
+            description: >-
+              This is a data element to support the declaration of additional
+              errors in the context of [RFC7807].
+            type: object
+            required:
+              - code
+            properties:
+              title:
+                $ref: '#/components/schemas/tppErrorTitle'
+              detail:
+                $ref: '#/components/schemas/tppErrorDetail'
+              code:
+                $ref: '#/components/schemas/MessageCode406_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error409_AIS:
+      description: >
+        Standardised definition of reporting error information according to
+        [RFC7807]
+
+        in case of a HTTP error code 409 for AIS.
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          description: >
+            A URI reference [RFC3986] that identifies the problem type.
+
+            Remark For Future: These URI will be provided by NextGenPSD2 in
+            future.
+          type: string
+          format: uri
+          maxLength: 70
+        title:
+          description: |
+            Short human readable description of error type.
+            Could be in local language.
+            To be provided by ASPSPs.
+          type: string
+          maxLength: 70
+        detail:
+          description: >
+            Detailed human readable text specific to this instance of the error.
+
+            XPath might be used to point to the issue generating the error in
+            addition.
+
+            Remark for Future: In future, a dedicated field might be introduced
+            for the XPath.
+          type: string
+          maxLength: 512
+        code:
+          $ref: '#/components/schemas/MessageCode409_AIS'
+        additionalErrors:
+          description: |
+            Array of Error Information Blocks.
+
+            Might be used if more than one error is to be communicated
+          type: array
+          items:
+            description: >-
+              This is a data element to support the declaration of additional
+              errors in the context of [RFC7807].
+            type: object
+            required:
+              - code
+            properties:
+              title:
+                $ref: '#/components/schemas/tppErrorTitle'
+              detail:
+                $ref: '#/components/schemas/tppErrorDetail'
+              code:
+                $ref: '#/components/schemas/MessageCode409_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error429_AIS:
+      description: >
+        Standardised definition of reporting error information according to
+        [RFC7807]
+
+        in case of a HTTP error code 429 for AIS.
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          description: >
+            A URI reference [RFC3986] that identifies the problem type.
+
+            Remark For Future: These URI will be provided by NextGenPSD2 in
+            future.
+          type: string
+          format: uri
+          maxLength: 70
+        title:
+          description: |
+            Short human readable description of error type.
+            Could be in local language.
+            To be provided by ASPSPs.
+          type: string
+          maxLength: 70
+        detail:
+          description: >
+            Detailed human readable text specific to this instance of the error.
+
+            XPath might be used to point to the issue generating the error in
+            addition.
+
+            Remark for Future: In future, a dedicated field might be introduced
+            for the XPath.
+          type: string
+          maxLength: 512
+        code:
+          $ref: '#/components/schemas/MessageCode429_AIS'
+        additionalErrors:
+          description: |
+            Array of Error Information Blocks.
+
+            Might be used if more than one error is to be communicated
+          type: array
+          items:
+            description: >
+              This is a data element to support the declaration of additional
+              errors in the context of [RFC7807]
+
+              in case of a HTTP error code 429 for.
+            type: object
+            required:
+              - code
+            properties:
+              title:
+                $ref: '#/components/schemas/tppErrorTitle'
+              detail:
+                $ref: '#/components/schemas/tppErrorDetail'
+              code:
+                $ref: '#/components/schemas/MessageCode429_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error400_NG_AIS:
+      description: >
+        NextGenPSD2 specific definition of reporting error information in case
+        of a HTTP error code 400.
+      type: object
+      properties:
+        tppMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tppMessage400_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error401_NG_AIS:
+      description: >
+        NextGenPSD2 specific definition of reporting error information in case
+        of a HTTP error code 401.
+      type: object
+      properties:
+        tppMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tppMessage401_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error403_NG_AIS:
+      description: >
+        NextGenPSD2 specific definition of reporting error information in case
+        of a HTTP error code 403.
+      type: object
+      properties:
+        tppMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tppMessage403_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error404_NG_AIS:
+      description: >
+        NextGenPSD2 specific definition of reporting error information in case
+        of a HTTP error code 404.
+      type: object
+      properties:
+        tppMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tppMessage404_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error405_NG_AIS:
+      description: >
+        NextGenPSD2 specific definition of reporting error information in case
+        of a HTTP error code 401.
+      type: object
+      properties:
+        tppMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tppMessage405_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error406_NG_AIS:
+      description: >
+        NextGenPSD2 specific definition of reporting error information in case
+        of a HTTP error code 406.
+      type: object
+      properties:
+        tppMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tppMessage406_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+    Error409_NG_AIS:
+      description: >
+        NextGenPSD2 specific definition of reporting error information in case
+        of a HTTP error code 409.
+      type: object
+      properties:
+        tppMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tppMessage409_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+      example:
+        - category: ERROR
+          code: STATUS_INVALID
+          text: additional text information of the ASPSP up to 512 characters
+    Error429_NG_AIS:
+      description: >
+        NextGenPSD2 specific definition of reporting error information in case
+        of a HTTP error code 429.
+      type: object
+      properties:
+        tppMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/tppMessage429_AIS'
+        _links:
+          $ref: '#/components/schemas/_linksAll'
+      example:
+        - category: ERROR
+          code: ACCESS_EXCEEDED
+          text: additional text information of the ASPSP up to 512 characters
+  parameters:
+    authorisationId:
+      name: authorisationId
+      in: path
+      description: Resource identification of the related SCA.
+      required: true
+      schema:
+        $ref: '#/components/schemas/authorisationId'
+    consentId_PATH:
+      name: consentId
+      in: path
+      description: >
+        ID of the corresponding consent object as returned by an Account
+        Information Consent Request.
+      required: true
+      schema:
+        $ref: '#/components/schemas/consentId'
+    consentId_HEADER_optional:
+      name: Consent-ID
+      in: header
+      description: >
+        This data element may be contained, if the payment initiation
+        transaction is part of a session, i.e. combined AIS/PIS service.
+
+        This then contains the consentId of the related AIS consent, which was
+        performed prior to this payment initiation.
+      required: false
+      schema:
+        $ref: '#/components/schemas/consentId'
+    consentId_HEADER_mandatory:
+      name: Consent-ID
+      in: header
+      description: >
+        This then contains the consentId of the related AIS consent, which was
+        performed prior to this payment initiation.
+      required: true
+      schema:
+        $ref: '#/components/schemas/consentId'
+    X-Request-ID:
+      name: X-Request-ID
+      in: header
+      description: >-
+        ID of the request, unique to the call, as determined by the initiating
+        party.
+      required: true
+      example: 99391c7e-ad88-49ec-a2ad-99ddcb1f7721
+      schema:
+        type: string
+        format: uuid
+    Digest:
+      name: Digest
+      in: header
+      description: >-
+        Is contained if and only if the "Signature" element is contained in the
+        header of the request.
+      schema:
+        type: string
+      required: false
+      example: SHA-256=hl1/Eps8BEQW58FJhDApwJXjGY4nr1ArGDHIT25vq6A=
+    Signature:
+      name: Signature
+      in: header
+      description: >
+        A signature of the request by the TPP on application level. This might
+        be mandated by ASPSP.
+      schema:
+        type: string
+      required: false
+      example: >
+        keyId="SN=9FA1,CA=CN=D-TRUST%20CA%202-1%202015,O=D-Trust%20GmbH,C=DE",algorithm="rsa-sha256",
+        headers="Digest X-Request-ID PSU-ID TPP-Redirect-URI Date",
+        signature="Base64(RSA-SHA256(signing string))"
+    TPP-Signature-Certificate:
+      name: TPP-Signature-Certificate
+      in: header
+      description: |
+        The certificate used for signing the request, in base64 encoding.
+        Must be contained if a signature is contained.
+      schema:
+        type: string
+        format: byte
+      required: false
+    TPP-Redirect-Preferred:
+      name: TPP-Redirect-Preferred
+      in: header
+      description: |
+        The parameter is not used. The SCA approach is always redirect.
+      schema:
+        type: string
+        enum:
+          - 'true'
+          - 'false'
+      required: false
+    TPP-Redirect-URI:
+      name: TPP-Redirect-URI
+      in: header
+      description: |
+        The parameter is not used. The OAuth flow handles the redirect-URI.
+      schema:
+        type: string
+        format: uri
+      required: false
+    TPP-Nok-Redirect-URI:
+      name: TPP-Nok-Redirect-URI
+      in: header
+      description: |
+        The parameter is not used. The OAuth flow handles the redirect-URI.
+      schema:
+        type: string
+        format: uri
+      required: false
+    TPP-Explicit-Authorisation-Preferred:
+      name: TPP-Explicit-Authorisation-Preferred
+      in: header
+      description: |
+        The parameter is not used. The authorisation is always explicit.
+      schema:
+        type: string
+        enum:
+          - 'true'
+          - 'false'
+      required: false
+  requestBodies:
+    consents:
+      description: |
+        Requestbody for a consents request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/consents'
+          examples:
+            Global Consent:
+              $ref: '#/components/examples/consentsExample_Global'
+  headers:
+    X-Request-ID:
+      description: >-
+        ID of the request, unique to the call, as determined by the initiating
+        party.
+      required: true
+      example: 99391c7e-ad88-49ec-a2ad-99ddcb1f7721
+      schema:
+        type: string
+        format: uuid
+    ASPSP-SCA-Approach:
+      description: >
+        This data element containes the fixed SCA Approach REDIRECT (OAuth SCA
+        approach).
+      schema:
+        type: string
+        enum:
+          - EMBEDDED
+          - DECOUPLED
+          - REDIRECT
+        example: REDIRECT
+      required: false
+    Location:
+      description: |
+        Location of the created resource.
+      schema:
+        type: string
+        format: url
+      required: false
+  responses:
+    OK_200_ScaStatus:
+      description: OK
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/scaStatusResponse'
+    OK_200_ConsentInformation:
+      description: OK
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/consentInformationResponse-200_json'
+          examples:
+            Example:
+              $ref: '#/components/examples/consentsInformationResponseExample'
+    OK_200_ConsentStatus:
+      description: OK
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/consentStatusResponse-200'
+          examples:
+            Example:
+              $ref: '#/components/examples/consentStatusResponseExample1'
+    CREATED_201_StartScaProcess:
+      description: Created
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+        ASPSP-SCA-Approach:
+          $ref: '#/components/headers/ASPSP-SCA-Approach'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/startScaprocessResponse'
+    CREATED_201_Consents:
+      description: Created
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+        ASPSP-SCA-Approach:
+          $ref: '#/components/headers/ASPSP-SCA-Approach'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/consentsResponse-201'
+    NO_CONTENT_204_Consents:
+      description: No Content
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+    BAD_REQUEST_400_AIS:
+      description: Bad Request
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error400_NG_AIS'
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error400_AIS'
+    UNAUTHORIZED_401_AIS:
+      description: Unauthorized
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error401_NG_AIS'
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error401_AIS'
+    FORBIDDEN_403_AIS:
+      description: Forbidden
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error403_NG_AIS'
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error403_AIS'
+    NOT_FOUND_404_AIS:
+      description: Not found
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error404_NG_AIS'
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error404_AIS'
+    METHOD_NOT_ALLOWED_405_AIS:
+      description: Method Not Allowed
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error405_NG_AIS'
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error405_AIS'
+    NOT_ACCEPTABLE_406_AIS:
+      description: Not Acceptable
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error406_NG_AIS'
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error406_AIS'
+    REQUEST_TIMEOUT_408_AIS:
+      description: Request Timeout
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+    CONFLICT_409_AIS:
+      description: Conflict
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error409_NG_AIS'
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error409_AIS'
+    UNSUPPORTED_MEDIA_TYPE_415_AIS:
+      description: Unsupported Media Type
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+    TOO_MANY_REQUESTS_429_AIS:
+      description: Too Many Requests
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error429_NG_AIS'
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Error429_AIS'
+    INTERNAL_SERVER_ERROR_500_AIS:
+      description: Internal Server Error
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+    SERVICE_UNAVAILABLE_503_AIS:
+      description: Service Unavailable
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+        X-Request-ID:
+          $ref: '#/components/headers/X-Request-ID'
+  examples:
+    consentsExample_Global:
+      description: Global consent
+      value:
+        access:
+          allPsd2: allAccounts
+        recurringIndicator: 'true'
+        validUntil: '9999-12-31'
+        frequencyPerDay: '4'
+    consentsInformationResponseExample:
+      description: Consent information details
+      value:
+        access:
+          allPsd2: allAccounts
+        recurringIndicator: 'true'
+        validUntil: '9999-12-31'
+        frequencyPerDay: '4'
+        lastActionDate: '2019-04-14'
+        consentStatus: valid
+    consentStatusResponseExample1:
+      description: Response for a consent status request.
+      value:
+        consentStatus: valid
+tags:
+  - name: Consent Service
+    description: |
+      Consent deals with access rights to accounts.
