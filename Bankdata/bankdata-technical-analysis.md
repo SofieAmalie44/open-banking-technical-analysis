@@ -890,7 +890,7 @@ De identificerede forskelle ændrer ikke det overordnede fund om Bankdatas SCA-t
 
 ### 3.5 Respons- og statushåndtering
 
-#### 3.5.1 Betalings- og autorisationsstatus
+#### 3.5.1 Betalingsstatus
 
 **Dokumentationsgrundlag**
 
