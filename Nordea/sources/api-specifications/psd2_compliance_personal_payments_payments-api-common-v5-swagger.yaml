@@ -1,0 +1,3093 @@
+components:
+  schemas:
+    AccountNumber:
+      description: Account number
+      properties:
+        _type:
+          description: 'Type of account number
+
+
+            IBAN = International bank account number
+
+
+            BBAN_SE =  National bank account number of Sweden
+
+
+            BBAN_DK =  National bank account number of Denmark
+
+
+            BBAN_NO =  National bank account number of Norway
+
+
+            BGNR = Bankgiro number
+
+
+            PGNR = Plusgiro number
+
+
+            GIRO_DK = Creditor number (Giro) Denmark
+
+
+            BBAN_OTHER = Any bank account number without any check-digit validations'
+          enum:
+          - IBAN
+          - BBAN_SE
+          - BBAN_DK
+          - BBAN_NO
+          - BGNR
+          - PGNR
+          - GIRO_DK
+          - BBAN_OTHER
+          example: IBAN | BBAN_SE | BBAN_DK | BBAN_NO | BGNR | PGNR | GIRO_DK | BBAN_OTHER
+          type: string
+        currency:
+          description: Currency of the account (Mandatory for debtor, Optional for
+            creditor)
+          enum:
+          - AED
+          - AFN
+          - ALL
+          - AMD
+          - ANG
+          - AOA
+          - ARS
+          - AUD
+          - AWG
+          - AZN
+          - BAM
+          - BBD
+          - BDT
+          - BGN
+          - BHD
+          - BIF
+          - BMD
+          - BND
+          - BOB
+          - BOV
+          - BRL
+          - BSD
+          - BTN
+          - BWP
+          - BYN
+          - BYR
+          - BZD
+          - CAD
+          - CDF
+          - CHE
+          - CHF
+          - CHW
+          - CLF
+          - CLP
+          - CNY
+          - COP
+          - COU
+          - CRC
+          - CUC
+          - CUP
+          - CVE
+          - CZK
+          - DJF
+          - DKK
+          - DOP
+          - DZD
+          - EGP
+          - ERN
+          - ETB
+          - EUR
+          - FJD
+          - FKP
+          - GBP
+          - GGP
+          - GEL
+          - GHS
+          - GIP
+          - GMD
+          - GNF
+          - GTQ
+          - GYD
+          - HKD
+          - HNL
+          - HRK
+          - HTG
+          - HUF
+          - IDR
+          - ILS
+          - IMP
+          - INR
+          - IQD
+          - IRR
+          - ISK
+          - JEP
+          - JMD
+          - JOD
+          - JPY
+          - KES
+          - KGS
+          - KHR
+          - KMF
+          - KPW
+          - KRW
+          - KWD
+          - KYD
+          - KZT
+          - LAK
+          - LBP
+          - LKR
+          - LRD
+          - LSL
+          - LYD
+          - MAD
+          - MDL
+          - MGA
+          - MKD
+          - MMK
+          - MNT
+          - MOP
+          - MRU
+          - MUR
+          - MVR
+          - MWK
+          - MXN
+          - MXV
+          - MYR
+          - MZN
+          - NAD
+          - NGN
+          - NIO
+          - NOK
+          - NPR
+          - NZD
+          - OMR
+          - PAB
+          - PEN
+          - PGK
+          - PHP
+          - PKR
+          - PLN
+          - PYG
+          - QAR
+          - RON
+          - RSD
+          - RUB
+          - RWF
+          - SAR
+          - SBD
+          - SCR
+          - SDG
+          - SEK
+          - SGD
+          - SHP
+          - SLL
+          - SOS
+          - SPL
+          - SRD
+          - SSP
+          - STN
+          - SVC
+          - SYP
+          - SZL
+          - THB
+          - TJS
+          - TMT
+          - TND
+          - TOP
+          - TRY
+          - TTD
+          - TVD
+          - TWD
+          - TZS
+          - UAH
+          - UGX
+          - USD
+          - USN
+          - UYI
+          - UYU
+          - UZS
+          - VEF
+          - VND
+          - VUV
+          - WST
+          - XAF
+          - XAG
+          - XAU
+          - XBA
+          - XBB
+          - XBC
+          - XBD
+          - XCD
+          - XDR
+          - XOF
+          - XPD
+          - XPF
+          - XPT
+          - XSU
+          - XTS
+          - XUA
+          - XXX
+          - YER
+          - ZAR
+          - ZMW
+          - ZWD
+          - CNH
+          - EEK
+          - LVL
+          - MRO
+          - STD
+          - TRL
+          - ZWL
+          example: DKK | SEK | NOK | EUR | USD...
+          type: string
+        value:
+          description: Actual account number
+          example: FI1350001520000081
+          pattern: ^[A-Za-z0-9]*$
+          type: string
+      required:
+      - _type
+      - value
+      type: object
+    Address:
+      description: Address
+      properties:
+        line1:
+          description: First line of the address. e.g. Street address
+          example: 270 Park Avenue
+          pattern: "^[a-z\xEB\xEF\xFC\xE2\xEA\xEE\xF4\xFB\xE0\xE8\xF9\xE1\xE9\xED\xF3\
+            \xFA\xF1\xE5\xE4\xF6\xE6\xF8A-Z\xCB\xCF\xDC\xC2\xCA\xCE\xD4\xDB\xC0\xC8\
+            \xD9\xC1\xC9\xCD\xD3\xDA\xD1\xC6\xD8\xC5\xC4\xD60-9\\s.:;,-?!%,&@*()+<=>_\xB4\
+            \ '/]+$"
+          type: string
+        line2:
+          description: Second line of the address (optional). e.g. Postal address
+          example: New York, 1234
+          pattern: "^[a-z\xEB\xEF\xFC\xE2\xEA\xEE\xF4\xFB\xE0\xE8\xF9\xE1\xE9\xED\xF3\
+            \xFA\xF1\xE5\xE4\xF6\xE6\xF8A-Z\xCB\xCF\xDC\xC2\xCA\xCE\xD4\xDB\xC0\xC8\
+            \xD9\xC1\xC9\xCD\xD3\xDA\xD1\xC6\xD8\xC5\xC4\xD60-9\\s.:;,-?!%,&@*()+<=>_\xB4\
+            \ '/]+$"
+          type: string
+        line3:
+          description: Third line of the address (optional). e.g. Country
+          example: USA
+          pattern: "^[a-z\xEB\xEF\xFC\xE2\xEA\xEE\xF4\xFB\xE0\xE8\xF9\xE1\xE9\xED\xF3\
+            \xFA\xF1\xE5\xE4\xF6\xE6\xF8A-Z\xCB\xCF\xDC\xC2\xCA\xCE\xD4\xDB\xC0\xC8\
+            \xD9\xC1\xC9\xCD\xD3\xDA\xD1\xC6\xD8\xC5\xC4\xD60-9\\s.:;,-?!%,&@*()+<=>_\xB4\
+            \ '/]+$"
+          type: string
+      type: object
+    BankIdSeAuthenticationExternalResponse:
+      description: ${BankIdSeAuthenticationExternalResponse.description}
+      properties:
+        group_header:
+          $ref: '#/components/schemas/ResponseHeader'
+        response:
+          $ref: '#/components/schemas/BankIdSeAuthenticationResponse'
+      type: object
+    BankIdSeAuthenticationResponse:
+      description: ${BankIdSeAuthenticationResponse.description}
+      properties:
+        _id:
+          description: ${BankIdSeAuthenticationResponse.bankIdSeAuthenticationId.description}
+          type: string
+        auto_start_token:
+          description: ${BankIdSeAuthenticationResponse.autoStartToken.description}
+          type: string
+        qr_data:
+          description: ${BankIdSeAuthenticationResponse.qrData.description}
+          type: string
+        status:
+          description: ${BankIdSeAuthenticationResponse.status.description}
+          enum:
+          - WAITING_FOR_USER
+          - IN_PROGRESS
+          - SUCCESS
+          - FAILED
+          type: string
+      type: object
+    BankInfo:
+      description: Creditor bank information.
+      properties:
+        address:
+          $ref: '#/components/schemas/Address'
+        bank_code:
+          description: Bank code
+          example: FW12345678
+          maxLength: 15
+          minLength: 0
+          pattern: ^[a-zA-Z0-9]*$
+          type: string
+        bic:
+          description: 'Business identifier code (BIC) of the creditor bank.
+
+
+            This information is required, if the creditor account number is not in
+            IBAN format.'
+          example: CHASUS12
+          pattern: ^[a-zA-Z0-9]*$
+          type: string
+        country:
+          description: Country of the creditor bank. Only ISO 3166 alpha-2 codes are
+            used.
+          example: US
+          type: string
+        name:
+          description: Name of the creditor bank.
+          example: Bank of America, N.A
+          pattern: "^[^-:][a-z\xEB\xEF\xFC\xE2\xEA\xEE\xF4\xFB\xE0\xE8\xF9\xE1\xE9\
+            \xED\xF3\xFA\xF1\xE5\xE4\xF6\xE6\xF8A-Z\xCB\xCF\xDC\xC2\xCA\xCE\xD4\xDB\
+            \xC0\xC8\xD9\xC1\xC9\xCD\xD3\xDA\xD1\xC6\xD8\xC5\xC4\xD60-9\\s.:;,-?!%,&@*()+<=>_\xB4\
+            \ '/]+$"
+          type: string
+      required:
+      - country
+      type: object
+    ConfirmPaymentsListRequest:
+      description: List of payments to delete
+      properties:
+        authentication_method:
+          description: (Optional) Authentication method to use for the signing of
+            payment.
+          enum:
+          - MTA
+          - CCALC (Deprecated)
+          - QRT
+          - BANKID_SE
+          - BANKID_SE_DECOUPLED (SBX)
+          - QRT_SE
+          - BANKID_NO
+          - BANKIDM_NO
+          - MTA_NO
+          - NEMID_2F
+          - MITID
+          - MTA_DK
+          - QRT_DK
+          type: string
+        language:
+          description: Language of the signing page that will be displayed to client,
+            ISO639-1 and 639-2, default=en
+          enum:
+          - fi
+          - sv
+          - da
+          - 'no'
+          - en
+          example: en
+          type: string
+        payments_ids:
+          description: A list of paymentIds to be confirmed
+          items:
+            description: A list of paymentIds to be confirmed
+            type: string
+          type: array
+        redirect_url:
+          description: TPP redirection URL, One of the urls from the initial sign
+            up
+          type: string
+        state:
+          description: Optional info to be returned with the redirection
+          type: string
+      required:
+      - payments_ids
+      type: object
+    CreatePaymentRequest:
+      description: Payment to create
+      properties:
+        creditor:
+          $ref: '#/components/schemas/PaymentCreditor'
+        debtor:
+          $ref: '#/components/schemas/PaymentDebtor'
+        end_to_end_identification:
+          description: Free text reference that can be provided by the PSU. This identification
+            is passed on throughout the entire end-to-end chain. Only in scope for
+            Nordea Business DK.
+          example: End to end identification
+          maxLength: 35
+          minLength: 0
+          pattern: "^$|[\\w\\u00e4\\u00c4\\u00e5\\u00c5\\u00f6\\u00d6\\u00e9\\u00c9\\\
+            u00e6\\u00c6\\u00e2\\u00c2\\u00e8\\u00c8\\u00ea\\u00ca\\u00f8\\u00d8\\\
+            u00f3\\u00d3\\u00f2\\u00d2\\u00f4\\u00d4\\.,:;\\-\\+\"'/\\\\\u20AC$\xA3\
+            \u20A4]+[\\w\\u00e4\\u00c4\\u00e5\\u00c5\\u00f6\\u00d6\\u00e9\\u00c9\\\
+            u00e6\\u00c6\\u00e2\\u00c2\\u00e8\\u00c8\\u00ea\\u00ca\\u00f8\\u00d8\\\
+            u00f3\\u00d3\\u00f2\\u00d2\\u00f4\\u00d4\\s\\.,:;\\-\\+\"'/\\\\\u20AC\
+            $\xA3\u20A4]*"
+          type: string
+        external_id:
+          description: Unique identification as assigned by a partner to identify
+            the payment.
+          example: d630b00a-227c-474e-8d20-1fc2b7141fdc
+          maxLength: 255
+          minLength: 0
+          type: string
+        instructed_amount:
+          $ref: '#/components/schemas/MonetaryAmount'
+        recurring:
+          $ref: '#/components/schemas/Recurring'
+        request_availability_of_funds:
+          description: ${CreatePaymentRequest.requestAvailabilityOfFunds.description}
+          enum:
+          - 'true'
+          - 'false'
+          example: true | false
+          pattern: ^true$|^false$
+          type: string
+        requested_execution_date:
+          description: "Choose a preferred execution date. This should be a valid\
+            \ bank day, and depending on the country the date will either be pushed\
+            \ to the next valid bank day, or return an error if a non-banking day\
+            \ date was supplied (all dates accepted in sandbox). SEPA: max +5 years\
+            \ from yesterday, Domestic: max. +1 year from yesterday.\n  NB: Not supported\
+            \ for Own transfer Non-Recurring Norway."
+          example: '2021-03-22'
+          format: date
+          type: string
+        tpp_messages:
+          description: Additional messages for third parties
+          items:
+            $ref: '#/components/schemas/TppMessage'
+          readOnly: true
+          type: array
+        urgency:
+          description: 'Urgency of the payment.
+
+
+            NB: This field is supported for
+
+
+            - DK Domestic (''standard'' and ''express'')
+
+
+            - NO Domestic bank transfer payments (''standard''). Use ''express'' for
+            Straksbetaling (Instant payment).
+
+
+            - FI Sepa (''standard'' and ''express'')
+
+
+            All other payment types ignore this input. For further details on urgencies
+            and cut-offs, refer to the Nordea website.
+
+
+            Value ''sameday'' is marked  as deprecated and will be removed in the
+            future.'
+          enum:
+          - standard
+          - express
+          - sameday (Deprecated)
+          example: standard | express
+          type: string
+      required:
+      - creditor
+      - debtor
+      - instructed_amount
+      type: object
+    CreditorResponse:
+      description: Creditor of the payment
+      properties:
+        account:
+          $ref: '#/components/schemas/AccountNumber'
+        bank:
+          $ref: '#/components/schemas/BankInfo'
+        country:
+          description: Country of the creditor
+          type: string
+        creditor_address:
+          $ref: '#/components/schemas/Address'
+        message:
+          description: "Message for the creditor to appear on their transaction. \n\
+            \nMax length:\n\nFI SEPA: 140; \n\nDomestic- SE: 140; DK: 40 (Instant/Express:\
+            \ 140); NO: 140, \n\nCross border- All countries: 140"
+          type: string
+        name:
+          description: "Name of the creditor. \n\nMax length: \n\nFI SEPA: 30; \n\n\
+            Domestic- SE: 35 (mandatory for account to account payments); DK: Not\
+            \ used for standard (mandatory for Instant/Express payments: 70); NO:\
+            \ 30 (mandatory for Straksbetaling/Express payments). Mandatory for Cross-border\
+            \ payments in all countries (Max length: SE: 35; NO: 35; DK: 66; FI: 66)"
+          type: string
+        reference:
+          $ref: '#/components/schemas/Reference'
+      type: object
+    DebtorResponse:
+      description: Debtor of the payment
+      properties:
+        account:
+          $ref: '#/components/schemas/AccountNumber'
+        message:
+          description: 'Own message to be on the debtor''s transaction. Max length
+            20.
+
+
+            This field is not supported and will be ignored in Norwegian payments
+            (except own transfer) and SEPA payments.
+
+
+            For Norway own transfer, max length is 60 characters.'
+          example: Own message
+          type: string
+      type: object
+    DeletePaymentRequest:
+      description: Delete Payment Request
+      properties:
+        payments:
+          description: A list of paymentIds to be deleted
+          items:
+            $ref: '#/components/schemas/DeletePaymentRequestEntity'
+          type: array
+      required:
+      - payments
+      type: object
+    DeletePaymentRequestEntity:
+      description: The payment to be deleted
+      properties:
+        only_next_occurrence:
+          description: Choose either to delete a single payment (TRUE), or the entire
+            series of payments (FALSE is the default)
+          type: boolean
+        payment_id:
+          description: payment Id to be deleted
+          type: string
+      required:
+      - payment_id
+      type: object
+    DeletePaymentsResponse:
+      description: Delete payments response
+      properties:
+        errors:
+          description: Response errors
+          items:
+            $ref: '#/components/schemas/PaymentResponseError'
+          type: array
+        group_header:
+          $ref: '#/components/schemas/ResponseHeader'
+        response:
+          description: Payload
+          items:
+            type: string
+          type: array
+      type: object
+    ErrorPayload:
+      description: Error response body
+      properties:
+        failures:
+          description: More details on the occurred error
+          items:
+            $ref: '#/components/schemas/Failure'
+          type: array
+        request:
+          $ref: '#/components/schemas/RequestEcho'
+      type: object
+    ErrorResponse:
+      description: Error response
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorPayload'
+        group_header:
+          $ref: '#/components/schemas/ResponseHeader'
+      type: object
+    ExchangeRate:
+      description: ${ExchangeRate.description}
+      properties:
+        base_currency:
+          description: ${ExchangeRate.baseCurrency.description}
+          enum:
+          - AED
+          - AFN
+          - ALL
+          - AMD
+          - ANG
+          - AOA
+          - ARS
+          - AUD
+          - AWG
+          - AZN
+          - BAM
+          - BBD
+          - BDT
+          - BGN
+          - BHD
+          - BIF
+          - BMD
+          - BND
+          - BOB
+          - BOV
+          - BRL
+          - BSD
+          - BTN
+          - BWP
+          - BYN
+          - BYR
+          - BZD
+          - CAD
+          - CDF
+          - CHE
+          - CHF
+          - CHW
+          - CLF
+          - CLP
+          - CNY
+          - COP
+          - COU
+          - CRC
+          - CUC
+          - CUP
+          - CVE
+          - CZK
+          - DJF
+          - DKK
+          - DOP
+          - DZD
+          - EGP
+          - ERN
+          - ETB
+          - EUR
+          - FJD
+          - FKP
+          - GBP
+          - GGP
+          - GEL
+          - GHS
+          - GIP
+          - GMD
+          - GNF
+          - GTQ
+          - GYD
+          - HKD
+          - HNL
+          - HRK
+          - HTG
+          - HUF
+          - IDR
+          - ILS
+          - IMP
+          - INR
+          - IQD
+          - IRR
+          - ISK
+          - JEP
+          - JMD
+          - JOD
+          - JPY
+          - KES
+          - KGS
+          - KHR
+          - KMF
+          - KPW
+          - KRW
+          - KWD
+          - KYD
+          - KZT
+          - LAK
+          - LBP
+          - LKR
+          - LRD
+          - LSL
+          - LYD
+          - MAD
+          - MDL
+          - MGA
+          - MKD
+          - MMK
+          - MNT
+          - MOP
+          - MRU
+          - MUR
+          - MVR
+          - MWK
+          - MXN
+          - MXV
+          - MYR
+          - MZN
+          - NAD
+          - NGN
+          - NIO
+          - NOK
+          - NPR
+          - NZD
+          - OMR
+          - PAB
+          - PEN
+          - PGK
+          - PHP
+          - PKR
+          - PLN
+          - PYG
+          - QAR
+          - RON
+          - RSD
+          - RUB
+          - RWF
+          - SAR
+          - SBD
+          - SCR
+          - SDG
+          - SEK
+          - SGD
+          - SHP
+          - SLL
+          - SOS
+          - SPL
+          - SRD
+          - SSP
+          - STN
+          - SVC
+          - SYP
+          - SZL
+          - THB
+          - TJS
+          - TMT
+          - TND
+          - TOP
+          - TRY
+          - TTD
+          - TVD
+          - TWD
+          - TZS
+          - UAH
+          - UGX
+          - USD
+          - USN
+          - UYI
+          - UYU
+          - UZS
+          - VEF
+          - VND
+          - VUV
+          - WST
+          - XAF
+          - XAG
+          - XAU
+          - XBA
+          - XBB
+          - XBC
+          - XBD
+          - XCD
+          - XDR
+          - XOF
+          - XPD
+          - XPF
+          - XPT
+          - XSU
+          - XTS
+          - XUA
+          - XXX
+          - YER
+          - ZAR
+          - ZMW
+          - ZWD
+          - CNH
+          - EEK
+          - LVL
+          - MRO
+          - STD
+          - TRL
+          - ZWL
+          type: string
+        exchange_currency:
+          description: ${ExchangeRate.exchangeCurrency.description}
+          enum:
+          - AED
+          - AFN
+          - ALL
+          - AMD
+          - ANG
+          - AOA
+          - ARS
+          - AUD
+          - AWG
+          - AZN
+          - BAM
+          - BBD
+          - BDT
+          - BGN
+          - BHD
+          - BIF
+          - BMD
+          - BND
+          - BOB
+          - BOV
+          - BRL
+          - BSD
+          - BTN
+          - BWP
+          - BYN
+          - BYR
+          - BZD
+          - CAD
+          - CDF
+          - CHE
+          - CHF
+          - CHW
+          - CLF
+          - CLP
+          - CNY
+          - COP
+          - COU
+          - CRC
+          - CUC
+          - CUP
+          - CVE
+          - CZK
+          - DJF
+          - DKK
+          - DOP
+          - DZD
+          - EGP
+          - ERN
+          - ETB
+          - EUR
+          - FJD
+          - FKP
+          - GBP
+          - GGP
+          - GEL
+          - GHS
+          - GIP
+          - GMD
+          - GNF
+          - GTQ
+          - GYD
+          - HKD
+          - HNL
+          - HRK
+          - HTG
+          - HUF
+          - IDR
+          - ILS
+          - IMP
+          - INR
+          - IQD
+          - IRR
+          - ISK
+          - JEP
+          - JMD
+          - JOD
+          - JPY
+          - KES
+          - KGS
+          - KHR
+          - KMF
+          - KPW
+          - KRW
+          - KWD
+          - KYD
+          - KZT
+          - LAK
+          - LBP
+          - LKR
+          - LRD
+          - LSL
+          - LYD
+          - MAD
+          - MDL
+          - MGA
+          - MKD
+          - MMK
+          - MNT
+          - MOP
+          - MRU
+          - MUR
+          - MVR
+          - MWK
+          - MXN
+          - MXV
+          - MYR
+          - MZN
+          - NAD
+          - NGN
+          - NIO
+          - NOK
+          - NPR
+          - NZD
+          - OMR
+          - PAB
+          - PEN
+          - PGK
+          - PHP
+          - PKR
+          - PLN
+          - PYG
+          - QAR
+          - RON
+          - RSD
+          - RUB
+          - RWF
+          - SAR
+          - SBD
+          - SCR
+          - SDG
+          - SEK
+          - SGD
+          - SHP
+          - SLL
+          - SOS
+          - SPL
+          - SRD
+          - SSP
+          - STN
+          - SVC
+          - SYP
+          - SZL
+          - THB
+          - TJS
+          - TMT
+          - TND
+          - TOP
+          - TRY
+          - TTD
+          - TVD
+          - TWD
+          - TZS
+          - UAH
+          - UGX
+          - USD
+          - USN
+          - UYI
+          - UYU
+          - UZS
+          - VEF
+          - VND
+          - VUV
+          - WST
+          - XAF
+          - XAG
+          - XAU
+          - XBA
+          - XBB
+          - XBC
+          - XBD
+          - XCD
+          - XDR
+          - XOF
+          - XPD
+          - XPF
+          - XPT
+          - XSU
+          - XTS
+          - XUA
+          - XXX
+          - YER
+          - ZAR
+          - ZMW
+          - ZWD
+          - CNH
+          - EEK
+          - LVL
+          - MRO
+          - STD
+          - TRL
+          - ZWL
+          type: string
+        rate:
+          description: ${ExchangeRate.rate.description}
+          example: 121.45
+          type: number
+        timestamp:
+          description: ${ExchangeRate.timestamp.description}
+          format: date-time
+          type: string
+      type: object
+    Failure:
+      description: Validation error
+      properties:
+        code:
+          description: Failure code
+          type: string
+        description:
+          description: Failure description
+          type: string
+        path:
+          description: JSON path of the failing element if applicable
+          type: string
+        type:
+          description: Type of the validation error, e.g. NotNull
+          type: string
+      type: object
+    Fee:
+      description: An amount the bank will charge for executing the payment
+      properties:
+        amount:
+          $ref: '#/components/schemas/MonetaryAmount'
+        description:
+          description: ${Fee.description.description}
+          type: string
+        excluded_from_total_fee:
+          description: ${Fee.excludedFromTotalFee.description}
+          type: boolean
+        percentage:
+          description: ${Fee.percentage.description}
+          type: boolean
+        type:
+          description: Example 'domestic_transaction' only for DK domestic payments
+          enum:
+          - STANDARD
+          - ADDITIONAL
+          type: string
+      type: object
+    Link:
+      description: Context specific link (only GET supported)
+      properties:
+        href:
+          description: Relative path to the linked resource
+          type: string
+        rel:
+          description: Describes the nature of the link, e.g. 'details' for a link
+            to the detailed information of a listed resource.
+          type: string
+      readOnly: true
+      type: object
+    MonetaryAmount:
+      description: Monetary amount
+      properties:
+        amount:
+          description: "Monetary amount of the payment. \n\nMax (digits+decimals):\
+            \ FI SEPA: (9+2); SE:(11+2); DK:(7+2); NO:(7+2)"
+          example: 123.45
+          type: number
+        currency:
+          description: "Currency code according to ISO 4217. \n\nNB: Possible value\
+            \ depends on the type of the payment. \n\nFor domestic payment it should\
+            \ be same as debtor local currency, for SEPA it must be EUR, for cross\
+            \ border it can be Currency code according to ISO 4217."
+          enum:
+          - AED
+          - AFN
+          - ALL
+          - AMD
+          - ANG
+          - AOA
+          - ARS
+          - AUD
+          - AWG
+          - AZN
+          - BAM
+          - BBD
+          - BDT
+          - BGN
+          - BHD
+          - BIF
+          - BMD
+          - BND
+          - BOB
+          - BOV
+          - BRL
+          - BSD
+          - BTN
+          - BWP
+          - BYN
+          - BYR
+          - BZD
+          - CAD
+          - CDF
+          - CHE
+          - CHF
+          - CHW
+          - CLF
+          - CLP
+          - CNY
+          - COP
+          - COU
+          - CRC
+          - CUC
+          - CUP
+          - CVE
+          - CZK
+          - DJF
+          - DKK
+          - DOP
+          - DZD
+          - EGP
+          - ERN
+          - ETB
+          - EUR
+          - FJD
+          - FKP
+          - GBP
+          - GGP
+          - GEL
+          - GHS
+          - GIP
+          - GMD
+          - GNF
+          - GTQ
+          - GYD
+          - HKD
+          - HNL
+          - HRK
+          - HTG
+          - HUF
+          - IDR
+          - ILS
+          - IMP
+          - INR
+          - IQD
+          - IRR
+          - ISK
+          - JEP
+          - JMD
+          - JOD
+          - JPY
+          - KES
+          - KGS
+          - KHR
+          - KMF
+          - KPW
+          - KRW
+          - KWD
+          - KYD
+          - KZT
+          - LAK
+          - LBP
+          - LKR
+          - LRD
+          - LSL
+          - LYD
+          - MAD
+          - MDL
+          - MGA
+          - MKD
+          - MMK
+          - MNT
+          - MOP
+          - MRU
+          - MUR
+          - MVR
+          - MWK
+          - MXN
+          - MXV
+          - MYR
+          - MZN
+          - NAD
+          - NGN
+          - NIO
+          - NOK
+          - NPR
+          - NZD
+          - OMR
+          - PAB
+          - PEN
+          - PGK
+          - PHP
+          - PKR
+          - PLN
+          - PYG
+          - QAR
+          - RON
+          - RSD
+          - RUB
+          - RWF
+          - SAR
+          - SBD
+          - SCR
+          - SDG
+          - SEK
+          - SGD
+          - SHP
+          - SLL
+          - SOS
+          - SPL
+          - SRD
+          - SSP
+          - STN
+          - SVC
+          - SYP
+          - SZL
+          - THB
+          - TJS
+          - TMT
+          - TND
+          - TOP
+          - TRY
+          - TTD
+          - TVD
+          - TWD
+          - TZS
+          - UAH
+          - UGX
+          - USD
+          - USN
+          - UYI
+          - UYU
+          - UZS
+          - VEF
+          - VND
+          - VUV
+          - WST
+          - XAF
+          - XAG
+          - XAU
+          - XBA
+          - XBB
+          - XBC
+          - XBD
+          - XCD
+          - XDR
+          - XOF
+          - XPD
+          - XPF
+          - XPT
+          - XSU
+          - XTS
+          - XUA
+          - XXX
+          - YER
+          - ZAR
+          - ZMW
+          - ZWD
+          - CNH
+          - EEK
+          - LVL
+          - MRO
+          - STD
+          - TRL
+          - ZWL
+          example: DKK
+          type: string
+      required:
+      - amount
+      - currency
+      type: object
+    Pagination:
+      description: Details of paginated response
+      properties:
+        continuation_key:
+          description: Resource listing may return a continuationKey if there's more
+            results available. Request may be retried with the continuationKey, but
+            otherwise same parameters, in order to get more results.
+          type: string
+      type: object
+    Payment:
+      description: Payment information
+      properties:
+        _id:
+          description: Unique payment identifier assigned for new payment
+          readOnly: true
+          type: string
+        _links:
+          description: 'HATEOAS inspired links: ''rel'' and ''href'''
+          items:
+            $ref: '#/components/schemas/Link'
+          readOnly: true
+          type: array
+        auto_start_token:
+          deprecated: true
+          description: DEPRECATED - Auto start token. Moved to /v5/payments/confirm/bankidse/{bankIdSeAuthenticationId}
+          type: string
+        availability_of_funds:
+          description: The indicator shows whether the funds are available to process
+            the current payment - at this moment.
+          readOnly: true
+          type: boolean
+        bank_id_se_authentication_id:
+          description: BankIdSe authentication session id. Needed when you call  /v5/payments/confirm/bankidse/{bankIdSeAuthenticationId}
+          type: string
+        central_bank_reporting_code:
+          description: 'Purpose code of money transfer as defined by Swedish Tax Authority/Skattewerket
+
+            Purpose code of money transfer, mandatory for transfers above 100.000
+            NOK or the equivalent in other currencies, have to be reported to the
+            Norwegian Customs and Excise (Tollvesenet)'
+          type: string
+        central_bank_reporting_supplementary_text:
+          description: Supplementary information about the transfer purpose. Mandatory
+            when central_bank_reporting_code is informed
+          type: string
+        charge_bearer:
+          description: 'Bearer of charges.
+
+
+            shar = The Debtor (sender of the payment) will pay all fees charged by
+            the sending bank. The Creditor (recipient of the payment) will pay all
+            fees charged by the receiving bank.
+
+
+            debt = The Debtor (sender of the payment) will bear all of the payment
+            transaction fees. The creditor (beneficiary) will receive the full amount
+            of the payment.'
+          enum:
+          - shar
+          - debt
+          type: string
+        creditor:
+          $ref: '#/components/schemas/CreditorResponse'
+        debtor:
+          $ref: '#/components/schemas/DebtorResponse'
+        end_to_end_identification:
+          description: Free text reference that can be provided by the PSU. This identification
+            is passed on throughout the entire end-to-end chain. Only in scope for
+            Nordea Business DK.
+          readOnly: true
+          type: string
+        entry_date_time:
+          description: Timestamp of payment creation. ISO 8601 format yyyy-mm-ddThh:mm:ss.fffZ
+          format: date-time
+          readOnly: true
+          type: string
+        external_id:
+          description: Unique identification as assigned by a partner to identify
+            the payment.
+          type: string
+        indicative_exchange_rate:
+          $ref: '#/components/schemas/ExchangeRate'
+        instructed_amount:
+          $ref: '#/components/schemas/MonetaryAmount'
+        is_own_account_transfer:
+          description: Indication of cross border payment to own account
+          readOnly: true
+          type: boolean
+        otp_challenge:
+          description: OTP Challenge
+          type: string
+        payment_status:
+          description: Status of the payment
+          enum:
+          - PendingConfirmation
+          - PendingSecondConfirmation
+          - PendingUserApproval
+          - OnHold
+          - Confirmed
+          - Rejected
+          - Paid
+          - InsufficientFunds
+          - LimitExceeded
+          - UserApprovalFailed
+          - UserApprovalTimeout
+          - UserApprovalCancelled
+          - Unknown
+          - Cancelled
+          - Stopped
+          readOnly: true
+          type: string
+        planned_execution_date:
+          description: 'Planned execution date will indicate the day the payment will
+            be finalized.
+
+
+            If the payment has been pushed due to cut-off, it will be indicated in
+            planned execution date.'
+          format: date
+          readOnly: true
+          type: string
+        recurring:
+          $ref: '#/components/schemas/Recurring'
+        requested_execution_date:
+          description: 'Date of payment execution requested by user.
+
+
+            Default is current date.'
+          format: date
+          type: string
+        tpp_messages:
+          description: Additional messages for third parties
+          items:
+            $ref: '#/components/schemas/TppMessage'
+          readOnly: true
+          type: array
+        transaction_fee:
+          $ref: '#/components/schemas/TransactionFee'
+        transfer_currency:
+          description: 'Currency that the cross border payment will be transferred
+            in. This field is only supported for cross border payments for DK.
+
+
+            If this field is not supplied then the payment will use the currency specified
+            for the currency field of instructed_amount.'
+          enum:
+          - AED
+          - AFN
+          - ALL
+          - AMD
+          - ANG
+          - AOA
+          - ARS
+          - AUD
+          - AWG
+          - AZN
+          - BAM
+          - BBD
+          - BDT
+          - BGN
+          - BHD
+          - BIF
+          - BMD
+          - BND
+          - BOB
+          - BOV
+          - BRL
+          - BSD
+          - BTN
+          - BWP
+          - BYN
+          - BYR
+          - BZD
+          - CAD
+          - CDF
+          - CHE
+          - CHF
+          - CHW
+          - CLF
+          - CLP
+          - CNY
+          - COP
+          - COU
+          - CRC
+          - CUC
+          - CUP
+          - CVE
+          - CZK
+          - DJF
+          - DKK
+          - DOP
+          - DZD
+          - EGP
+          - ERN
+          - ETB
+          - EUR
+          - FJD
+          - FKP
+          - GBP
+          - GGP
+          - GEL
+          - GHS
+          - GIP
+          - GMD
+          - GNF
+          - GTQ
+          - GYD
+          - HKD
+          - HNL
+          - HRK
+          - HTG
+          - HUF
+          - IDR
+          - ILS
+          - IMP
+          - INR
+          - IQD
+          - IRR
+          - ISK
+          - JEP
+          - JMD
+          - JOD
+          - JPY
+          - KES
+          - KGS
+          - KHR
+          - KMF
+          - KPW
+          - KRW
+          - KWD
+          - KYD
+          - KZT
+          - LAK
+          - LBP
+          - LKR
+          - LRD
+          - LSL
+          - LYD
+          - MAD
+          - MDL
+          - MGA
+          - MKD
+          - MMK
+          - MNT
+          - MOP
+          - MRU
+          - MUR
+          - MVR
+          - MWK
+          - MXN
+          - MXV
+          - MYR
+          - MZN
+          - NAD
+          - NGN
+          - NIO
+          - NOK
+          - NPR
+          - NZD
+          - OMR
+          - PAB
+          - PEN
+          - PGK
+          - PHP
+          - PKR
+          - PLN
+          - PYG
+          - QAR
+          - RON
+          - RSD
+          - RUB
+          - RWF
+          - SAR
+          - SBD
+          - SCR
+          - SDG
+          - SEK
+          - SGD
+          - SHP
+          - SLL
+          - SOS
+          - SPL
+          - SRD
+          - SSP
+          - STN
+          - SVC
+          - SYP
+          - SZL
+          - THB
+          - TJS
+          - TMT
+          - TND
+          - TOP
+          - TRY
+          - TTD
+          - TVD
+          - TWD
+          - TZS
+          - UAH
+          - UGX
+          - USD
+          - USN
+          - UYI
+          - UYU
+          - UZS
+          - VEF
+          - VND
+          - VUV
+          - WST
+          - XAF
+          - XAG
+          - XAU
+          - XBA
+          - XBB
+          - XBC
+          - XBD
+          - XCD
+          - XDR
+          - XOF
+          - XPD
+          - XPF
+          - XPT
+          - XSU
+          - XTS
+          - XUA
+          - XXX
+          - YER
+          - ZAR
+          - ZMW
+          - ZWD
+          - CNH
+          - EEK
+          - LVL
+          - MRO
+          - STD
+          - TRL
+          - ZWL
+          type: string
+        urgency:
+          description: 'Urgency of the payment.
+
+
+            standard = Non-express payment (default)
+
+
+            express = Express (urgent) payment
+
+
+            sameday = [Deprecated] Same day payment '
+          enum:
+          - standard
+          - express
+          - sameday
+          type: string
+      required:
+      - _id
+      - payment_status
+      type: object
+    PaymentCreditor:
+      description: Creditor of the payment
+      properties:
+        account:
+          $ref: '#/components/schemas/AccountNumber'
+        message:
+          description: 'Message for the creditor to appear on their transaction. Max
+            length: FI SEPA:140; SE:140; DK: 140; NO: 140'
+          example: Message for the beneficiary
+          type: string
+        name:
+          description: 'Name of the creditor. Max length: FI SEPA classic: 30; FI
+            SEPA instant 70; SE: 35 (mandatory for account to account payments); DK:
+            140 (mandatory for account to account payments, instant/express: 70);
+            NO: 30 (mandatory for Straksbetaling/Express payments). Mandatory for
+            Cross-border payments in all countries (Max length: SE: 35; NO: 35; DK:
+            66; FI: 66).'
+          example: Beneficiary name
+          type: string
+        reference:
+          $ref: '#/components/schemas/Reference'
+      type: object
+    PaymentDebtor:
+      description: Debtor of the payment
+      properties:
+        account:
+          $ref: '#/components/schemas/AccountNumber'
+        message:
+          description: 'Own message to be on the debtor''s transaction. Max length
+            20.
+
+
+            This field is not supported and will be ignored in Norwegian payments
+            (except own transfer) and SEPA payments.
+
+
+            For Norway own transfer, max length is 60 characters.'
+          example: Own message
+          type: string
+      type: object
+    PaymentList:
+      description: List of payments
+      properties:
+        payments:
+          description: List of payments
+          items:
+            $ref: '#/components/schemas/Payment'
+          type: array
+      type: object
+    PaymentListResponse:
+      description: Get list of payments
+      properties:
+        _links:
+          description: 'HATEOAS inspired links: ''rel'' and ''href'''
+          items:
+            $ref: '#/components/schemas/Link'
+          type: array
+        auto_start_token:
+          deprecated: true
+          description: DEPRECATED - Auto start token. Moved to /v5/payments/confirm/bankidse/{bankIdSeAuthenticationId}
+          type: string
+        bank_id_se_authentication_id:
+          description: BankIdSe authentication session id. Needed when you call  /v5/payments/confirm/bankidse/{bankIdSeAuthenticationId}
+          type: string
+        errors:
+          description: Error description
+          items:
+            $ref: '#/components/schemas/PaymentResponseError'
+          type: array
+        group_header:
+          $ref: '#/components/schemas/ResponseHeader'
+        otp_challenge:
+          description: ${PaymentListResponse.otpChallenge.description}
+          type: string
+        response:
+          $ref: '#/components/schemas/PaymentList'
+      type: object
+    PaymentResponseError:
+      description: Error information in the response
+      properties:
+        error:
+          description: Error message
+          type: string
+        error_description:
+          description: Description of the error
+          type: string
+        payment_id:
+          description: Payment id of the payment, the error is associated with
+          type: string
+      type: object
+    Recurring:
+      description: Recurring information
+      properties:
+        count:
+          description: Number of occurrences. Not applicable for NO (use end_date
+            instead).
+          format: int32
+          minimum: 2
+          type: integer
+        end_date:
+          description: 'Date on which the recurrence will end. Format: YYYY-MM-DD.
+            Applicable only for Norway.'
+          format: date
+          type: string
+        recurrence_type:
+          description: Repeats every interval
+          enum:
+          - DAILY
+          - WEEKLY
+          - BIWEEKLY
+          - MONTHLY_SAME_DAY
+          - MONTHLY_EOM
+          - QUARTERLY_SAME_DAY
+          - QUARTERLY_EOM
+          - SEMI_ANNUALLY_SAME_DAY
+          - SEMI_ANNUALLY_EOM
+          - TRI_ANNUALLY_SAME_DAY
+          - YEARLY_SAME_DAY
+          - YEARLY_EOM
+          - EVERY_MINUTE_SANDBOX_ONLY
+          type: string
+      type: object
+    Reference:
+      description: Creditor reference number
+      properties:
+        _type:
+          description: 'FI SEPA payments: Use RF or INVOICE
+
+
+            NO Kid payments: Use OCR
+
+
+            SE Giro payment: Use OCR
+
+
+            Danish Transfer Form payments: Use 01, 04, 15, 71, 73 or 75'
+          example: RF | INVOICE | OCR | 01 | 04 | 15 | 71 | 73 | 75
+          type: string
+        value:
+          description: Actual reference number
+          example: RF18539007547034
+          type: string
+      required:
+      - _type
+      type: object
+    RequestEcho:
+      description: Original request information
+      properties:
+        url:
+          description: Original request url
+          type: string
+      type: object
+    ResponseHeader:
+      description: External response header
+      properties:
+        creation_date_time:
+          description: Response creation time
+          format: date-time
+          type: string
+        http_code:
+          description: HTTP code for response
+          example: 200
+          format: int32
+          type: integer
+        message_identification:
+          description: Original request id for correlation purposes
+          type: string
+        message_pagination:
+          $ref: '#/components/schemas/Pagination'
+      type: object
+    SinglePaymentResponse:
+      description: Response contains a single payment. e.g. Retrieval of single payment
+        or initiation of a payment.
+      properties:
+        group_header:
+          $ref: '#/components/schemas/ResponseHeader'
+        response:
+          $ref: '#/components/schemas/Payment'
+      type: object
+    TppMessage:
+      description: A message object
+      properties:
+        category:
+          description: Category of the TPP message, INFO is further information, WARNING
+            is something can be fixed, ERROR possibly non fixable issue
+          enum:
+          - ERROR
+          - WARNING
+          - INFO
+          example: ERROR | WARNING | INFO
+          readOnly: true
+          type: string
+        code:
+          description: 'Additional code that is combined with the text '
+          example: DS0A | TM01 | AM04
+          readOnly: true
+          type: string
+        text:
+          description: Additional explaining text to the TPP
+          example: Insufficient funds
+          readOnly: true
+          type: string
+      readOnly: true
+      type: object
+    TransactionFee:
+      description: ${TransactionFee.description}
+      properties:
+        _type:
+          description: ${TransactionFee.type.description}
+          example: payment_transaction
+          type: string
+        country_code:
+          description: ${TransactionFee.countryCode.description}
+          enum:
+          - FI
+          - SE
+          - DK
+          - 'NO'
+          - DE
+          - EE
+          - LV
+          - LT
+          - PL
+          - RU
+          - LU
+          - CH
+          - US
+          - SG
+          - GB
+          - ANY
+          - UK
+          example: DK
+          type: string
+        fees:
+          description: ${TransactionFee.fees.description}
+          items:
+            $ref: '#/components/schemas/Fee'
+          type: array
+        total_fee_amount:
+          $ref: '#/components/schemas/MonetaryAmount'
+      readOnly: true
+      type: object
+  securitySchemes:
+    ClientId:
+      in: header
+      name: X-IBM-Client-Id
+      type: apiKey
+    ClientSecret:
+      in: header
+      name: X-IBM-Client-Secret
+      type: apiKey
+    DecoupledAuth:
+      flows:
+        authorizationCode:
+          authorizationUrl: /v4/authorize-decoupled
+          scopes:
+            ACCOUNTS_BALANCES: Account information with balances
+            ACCOUNTS_BASIC: Account information
+            ACCOUNTS_DETAILS: Account information with details
+            ACCOUNTS_TRANSACTIONS: Account's transactions
+            PAYMENTS_MULTIPLE: Payments Multiple
+          tokenUrl: /v4/authorize-decoupled/token
+      type: oauth2
+    OAuth2:
+      flows:
+        authorizationCode:
+          authorizationUrl: /v4/authorize
+          scopes:
+            ACCOUNTS_BALANCES: Account information with balances
+            ACCOUNTS_BASIC: Account information
+            ACCOUNTS_DETAILS: Account information with details
+            ACCOUNTS_TRANSACTIONS: Account's transactions
+            PAYMENTS_MULTIPLE: Payments Multiple
+          tokenUrl: /v4/authorize/token
+      name: OAuth2
+      type: oauth2
+info:
+  contact:
+    email: support@nordeaopenbanking.com
+    name: Open Banking team
+    url: https://nordeaopenbanking.com
+  description: Nordea Payment Services API v5
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  title: Payments API
+  version: '5.0'
+  x-ibm-name: payments-api-common-v5
+  x-version: '5.0'
+openapi: 3.0.1
+paths:
+  /v5/payments:
+    delete:
+      description: Delete a list of payments
+      operationId: deletePayments
+      parameters:
+      - description: Bearer &lt;Access Token&gt; Token provided to TPP in authorization
+          flow
+        in: header
+        name: Authorization
+        required: true
+        schema:
+          type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        schema:
+          type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        schema:
+          type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        schema:
+          type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        schema:
+          type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeletePaymentRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletePaymentsResponse'
+          description: Success
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Resource not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletePaymentsResponse'
+          description: The request could not be completed due to conflict with the
+            current state of the target resource
+      security:
+      - DecoupledAuth:
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - PAYMENTS_MULTIPLE
+      tags:
+      - payments-api-common-v5
+      x-availabilityStatus: Beta
+    get:
+      description: Get a list of payments created for the user
+      operationId: getPayments
+      parameters:
+      - description: 'Choose a parameter which should be used to sort payments with.
+          Default: creation_date.'
+        in: query
+        name: parameter
+        required: false
+        schema:
+          enum:
+          - amount
+          - creation_date
+          type: string
+        x-availabilityStatus: Stable
+      - description: 'Choose a sorting order. If true - descending, if false - ascending.
+          Default: true.'
+        in: query
+        name: desc
+        required: false
+        schema:
+          type: boolean
+        x-availabilityStatus: Stable
+      - description: 'Number of a page (starting with 0) with payments which you want
+          to retrieve. Default: 0.'
+        in: query
+        name: page
+        required: false
+        schema:
+          format: int32
+          type: integer
+        x-availabilityStatus: Stable
+      - description: Bearer &lt;Access Token&gt; Token provided to TPP in authorization
+          flow
+        in: header
+        name: Authorization
+        required: true
+        schema:
+          type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        schema:
+          type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: true
+        schema:
+          type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        schema:
+          type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        schema:
+          type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentListResponse'
+          description: Success
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Resource not found
+      security:
+      - DecoupledAuth:
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - PAYMENTS_MULTIPLE
+      tags:
+      - payments-api-common-v5
+      x-availabilityInfo: V5 - eIDAS support
+      x-availabilityStatus: Stable
+    put:
+      description: Confirm multiple previously initiated payments
+      operationId: confirmPayments
+      parameters:
+      - description: Bearer &lt;Access Token&gt; Token provided to TPP in authorization
+          flow
+        in: header
+        name: Authorization
+        required: true
+        schema:
+          type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        schema:
+          type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        schema:
+          type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        schema:
+          type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        schema:
+          type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmPaymentsListRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentListResponse'
+          description: Success
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Resource not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentListResponse'
+          description: The request could not be completed due to conflict with the
+            current state of the target resource
+      security:
+      - DecoupledAuth:
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - PAYMENTS_MULTIPLE
+      tags:
+      - payments-api-common-v5
+      x-availabilityInfo: V5 - eIDAS support
+      x-availabilityStatus: Stable
+  /v5/payments/confirm:
+    put:
+      deprecated: true
+      description: '[Deprecated, please use PUT /v5/payments instead]. Confirm multiple
+        previously initiated payments'
+      operationId: deprecatedConfirmPayments
+      parameters:
+      - description: Bearer &lt;Access Token&gt; Token provided to TPP in authorization
+          flow
+        in: header
+        name: Authorization
+        required: true
+        schema:
+          type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        schema:
+          type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        schema:
+          type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        schema:
+          type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        schema:
+          type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmPaymentsListRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentListResponse'
+          description: Success
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Resource not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentListResponse'
+          description: The request could not be completed due to conflict with the
+            current state of the target resource
+      security:
+      - DecoupledAuth:
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - PAYMENTS_MULTIPLE
+      tags:
+      - payments-api-common-v5
+      x-availabilityInfo: Please use PUT /v5/payments instead.
+      x-availabilityStatus: Deprecated
+  /v5/payments/confirm/bankidse/{bankIdSeAuthenticationId}:
+    get:
+      description: 'Get BankIdSe authentication information needed to sign the payment
+        using BankId Se '
+      operationId: getBankIdSeAuthenticationInfo
+      parameters:
+      - description: BankIdSe Authentication Id
+        in: path
+        name: bankIdSeAuthenticationId
+        required: true
+        schema:
+          type: string
+        x-availabilityInfo: V5 - eIDAS support
+        x-availabilityStatus: Stable
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        schema:
+          type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        schema:
+          type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        schema:
+          type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        schema:
+          type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: false
+        schema:
+          type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankIdSeAuthenticationExternalResponse'
+          description: Success
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Resource not found
+      security:
+      - {}
+      tags:
+      - payments-api-common-v5
+      x-availabilityStatus: Beta
+  /v5/payments/{paymentId}:
+    get:
+      description: Get payment by payment id
+      operationId: getPayment
+      parameters:
+      - description: Payment id of the payment to get
+        in: path
+        name: paymentId
+        required: true
+        schema:
+          type: string
+        x-availabilityInfo: V5 - eIDAS support
+        x-availabilityStatus: Stable
+      - description: Request to check whether the funds are available for further
+          processing
+        in: query
+        name: request_availability_of_funds
+        required: false
+        schema:
+          default: false
+          type: boolean
+        x-availabilityInfo: V5 - eIDAS support
+        x-availabilityStatus: Stable
+      - description: Bearer &lt;Access Token&gt; Token provided to TPP in authorization
+          flow
+        in: header
+        name: Authorization
+        required: true
+        schema:
+          type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        schema:
+          type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        schema:
+          type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        schema:
+          type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        schema:
+          type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: false
+        schema:
+          type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SinglePaymentResponse'
+          description: Success
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Resource not found
+      security:
+      - DecoupledAuth:
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - PAYMENTS_MULTIPLE
+      tags:
+      - payments-api-common-v5
+      x-availabilityInfo: V5 - eIDAS support
+      x-availabilityStatus: Stable
+  /v5/payments/{paymentType}:
+    post:
+      description: Initiate a new payment
+      operationId: paymentInitiate
+      parameters:
+      - description: 'Payment type.
+
+
+          Available values : domestic-credit-transfers, sepa-credit-transfers, own-credit-transfers.'
+        in: path
+        name: paymentType
+        required: true
+        schema:
+          type: string
+        x-availabilityInfo: V5 - eIDAS support
+        x-availabilityStatus: Stable
+      - description: Bearer &lt;Access Token&gt; Token provided to TPP in authorization
+          flow
+        in: header
+        name: Authorization
+        required: true
+        schema:
+          type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        schema:
+          type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        schema:
+          type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        schema:
+          type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        schema:
+          type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        schema:
+          type: string
+      - description: 'The Digest Header header as defined in [RFC3230] contains a
+          Hash of the message body. The only hash algorithms that may be used to calculate
+          the Digest within the context of this specification are SHA-256 and SHA-512
+          as defined in [RFC5843]. For POST with ''application/x-www-form-urlencoded''
+          content type Digest should be calculated for normalized string created from
+          request parameters like this: ''param1&#61;value1&#38;param2&#61;value2''.
+          It is important that parameters should be placed in alphabetic order'
+        in: header
+        name: Digest
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: false
+        schema:
+          type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SinglePaymentResponse'
+          description: Success
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SinglePaymentResponse'
+          description: Created
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Resource not found
+      security:
+      - DecoupledAuth:
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - PAYMENTS_MULTIPLE
+      tags:
+      - payments-api-common-v5
+      x-availabilityInfo: V5 - eIDAS support
+      x-availabilityStatus: Stable
+security:
+- ClientId: []
+  ClientSecret: []
+servers:
+- description: Generated server url
+  url: api.nordeaopenbanking.com
+tags:
+- description: Payments retrieval, confirmation and deletion
+  name: payments-api-common-v5

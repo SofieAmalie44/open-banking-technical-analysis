@@ -1,0 +1,1050 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "PSD2 CIS - Consent Information Service",
+    "description": "Consents and consent management are core concepts of the PSD2 solution, and are defined with dedicated API endpoints in the Berlin Group specification. The general mechanism for validating and authorizing consents is through a Redirect SCA Approach - utilising implicit start of the authentication process. This is described in [NextGenPSD2 XS2A Framework - Implementation Guide,  Section 6.1.1.1, Page 101](https://docs.wixstatic.com/ugd/c2914b_bec5f9d0d3c94cfca2ad1b9da36dc752.pdf).\n\n\nAccess to the Consent Information Service API is controlled through the general onboarding/enrollment flow. I.e. the API is only accessible to valid TPPs, who have completed the enrollment in order to upload and verify their qualified certificates. By accessing the API, you confirm that you already have status as an authorized TPP - or (for sandbox access only) that your application has been submitted to a local NCA and is pending approval. Only TPPs who can document their authorization status are elegible for support.\n\n\n\nThe CIS API is part of the general PSD2 XS2A implementation and works in the same security context. In addition to the information contained below, all communication, headers and additional steps adhere to the general [security model and flows](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows). Refer to this link for up to date information on required security headers.\n\n\nAt present, consent API only applies to Account Information APIs (AIS) and only supports global consent to all PSD2 accounts.\n\n\nThe API is implemented against [Berlin Group XS2A version 1.3](https://www.berlin-group.org/psd2-access-to-bank-accounts).\n\n**Note about this version**\nThis version of the AIS API now also supports testing of security, consent and SCA flows in sandbox with full security context.\n* The sandbox API works on (stateless) mocked account data, while SCA, security and consent flows are identical to production.\n* The security model for TPP enrollment and PSU authentication/authorization is implemented and enforced for **both** production and sandbox API\n\n**Access to API Endpoints**\n\n**Production and Sandbox endpoints**\n\nProduction: https://psd2api{bank_id}.prod.bec.dk/eidas/1.0/v1\nSandbox: https://psd2testapi{bank_id}.prod.bec.dk/eidas/1.0/v1\n\n**Production and sandbox access:** Prior to calling the API the TPP must complete the (one-time) process for [Onboarding](https://apiportal.prod.bec.dk/openbanking/sandbox/start) on a per-bank basis. Separate API URL/host endpoints are required for each bank under the BEC Umbrella. Consult the [Environments section](https://apiportal.prod.bec.dk/openbanking/sandbox/environments) for information on URL schemas in production and sandbox environments. See list of included ASPSPs and their corresponding urls by following [this link](https://apiportal.prod.bec.dk/openbanking/sandbox/included-aspsps). The X-IBM-Client-Id attribute is not required in this version.",
+    "contact": {
+      "name": "BEC PSD2 Support",
+      "url": "https://apiportal.prod.bec.dk/openbanking/sandbox/",
+      "email": "becdirekte@bec.dk"
+    },
+    "license": {
+      "name": "The API is made available to TPPs who have been authorized for the relevant roles by a NCA - or to TPPs applying to be authorized at a NCA with approval pending."
+    },
+    "version": "1.6.3",
+    "x-ibm-name": "psd2-bg-consent-api"
+  },
+  "servers": [
+    {
+      "url": "https://psd2apireplace_with_bank_number.prod.bec.dk/eidas/1.0/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Berlin Group Account Information Consent API (CIS)",
+      "description": "The Consents API contains the following services:\n* Request consent creation\n* Get status of consent\n* Fetch an already issued consent\n* Delete a consent"
+    }
+  ],
+  "paths": {
+    "/consents": {
+      "post": {
+        "tags": [
+          "Berlin Group Account Information Consent API (CIS)"
+        ],
+        "summary": "Create consent",
+        "description": "Called by TPP to request a consent from PSU to access account information services at the ASPSP on behalf of the PSU. The implementation is based on Berlin Group NextGenPSD2 XS2A Framework. Currently only global consent to all accounts is supported.",
+        "operationId": "createUsingPOST",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/tppNokRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          },
+          {
+            "name": "TPP-ID",
+            "in": "header",
+            "description": "Client ID of the TPP in the ASPSP client interface (elaborated under the description of general security model).\n",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Payload for consent creation",
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. For example: Timestamp not in accepted time period.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. For example: The addressed resource is unknown relative to the TPP.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "consent"
+      }
+    },
+    "/consents/{consentId}/status": {
+      "get": {
+        "tags": [
+          "Berlin Group Account Information Consent API (CIS)"
+        ],
+        "summary": "Can check the status of an account information consent resource. If consent has expired, its status is updated and returned.",
+        "operationId": "getStatusUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. For example: The addressed resource is unknown relative to the TPP.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consents/{consentId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Account Information Consent API (CIS)"
+        ],
+        "summary": "Returns the content of an account information consent object. This is returning the data for the TPP especially in cases, where the consent was directly managed between ASPSP and PSU e.g. in a re-direct SCA Approach. If consent has expired, its status is updated and returned.",
+        "description": "Query status of an already created consent.",
+        "operationId": "readUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. For example: The addressed resource is unknown relative to the TPP.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Berlin Group Account Information Consent API (CIS)"
+        ],
+        "summary": "The TPP can delete an account information consent object if needed.",
+        "operationId": "deleteUsingDELETE",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {}
+          },
+          "204": {
+            "description": "No Content",
+            "content": {}
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consents/{consentId}/authorisations/{authorisationId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Account Information Consent API (CIS)"
+        ],
+        "summary": "The TPP get the information of authorisation related to the consent",
+        "operationId": "getAuthorisationUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "authorisationId",
+            "in": "path",
+            "description": "Authorisation identifier returned upon the consent creation.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. For example: The addressed resource is unknown relative to the TPP.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consents/confirmation-of-funds": {
+      "post": {
+        "tags": [
+          "Berlin Group Account Information Consent API (CIS)"
+        ],
+        "summary": "Creates confirmation of funds consent resource at the ASPSP regarding access to accounts specified in this request.",
+        "operationId": "createUsingPOST_1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "TPP-Nok-Redirect-URI",
+            "in": "header",
+            "description": "URI to which the PSU is redirected in case of a negative result of the SCA.\n",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          }
+        ],
+        "requestBody": {
+          "description": "Payload for confirmation of funds consent creation",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FcsConsent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. For example: Timestamp not in accepted time period.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. For example: The addressed resource is unknown relative to the TPP.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "consent"
+      }
+    },
+    "/consents/confirmation-of-funds/{consentId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Consent Information"
+        ],
+        "summary": "Returns a confirmation of funds consent object. This is returning the data for the TPP.",
+        "description": "Query status of an already created consent.",
+        "operationId": "readUsingGET_1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FcsConsent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. For example: The addressed resource is unknown relative to the TPP.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consents/confirmation-of-funds/{consentId}/authorisations/{authorisationId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Consent Information"
+        ],
+        "summary": "The TPP get the information of authorisation related to the confirmation of funds consent",
+        "operationId": "getAuthorisationUsingGET_1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "authorisationId",
+            "in": "path",
+            "description": "Authorisation identifier returned upon the consent creation.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. For example: The addressed resource is unknown relative to the TPP.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consents/confirmation-of-funds/{consentId}/status": {
+      "get": {
+        "tags": [
+          "Berlin Group Consent Information"
+        ],
+        "summary": "Can check the status of a confirmation of funds consent resource.",
+        "operationId": "getStatusUsingGET_1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. For example: The consent was created by this TPP but has expired and needs to be renewed.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. For example: The addressed resource is associated with the TPP but has expired, not addressable anymore.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found. For example: The addressed resource is unknown relative to the TPP.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Account": {
+        "title": "Account",
+        "type": "object",
+        "properties": {
+          "bban": {
+            "maxLength": 14,
+            "type": "string",
+            "description": "BBAN (Basic Bank Account Number) up to 14 digits forming the\naccount number used to identify an account intranationally\\nPattern: [0-9]{1,14}",
+            "example": "01234567890123"
+          },
+          "iban": {
+            "maxLength": 34,
+            "type": "string",
+            "description": "IBAN (International Bank Account Number) up to 34 alphanumeric\ncharacters consisting of a two letter country code, a two digit checksum,\nand a BBAN\\nPattern: [A-Z]{2}[0-9]{2}[A-Z0-9]{1-30}",
+            "example": "DK9520000123456789"
+          }
+        },
+        "description": "Account representation. Either iban or bban MUST be filled out"
+      },
+      "AccountLinks": {
+        "title": "AccountLinks",
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "$ref": "#/components/schemas/Link"
+          }
+        },
+        "description": "This is a collection of links to other endpoints where the consent can be used."
+      },
+      "Authorisation": {
+        "title": "Authorisation",
+        "type": "object",
+        "properties": {
+          "scaStatus": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          }
+        }
+      },
+      "ConsentRequest": {
+        "title": "ConsentRequest",
+        "type": "object",
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/ScimAccountAccess"
+          },
+          "frequencyPerDay": {
+            "type": "integer",
+            "description": "The maximum number of request, this consent can be used for per day, this is default 4.",
+            "format": "int32"
+          },
+          "recurringIndicator": {
+            "type": "boolean",
+            "description": "true if the consent should be authorised for multiple requests, false of the consent should be authorised for only one request"
+          },
+          "validUntil": {
+            "type": "string",
+            "description": "The date of when the consent should expire in ISODate Format. If a maximal available date is requested, a date in far future is to be used: '9999-12-31'.\n",
+            "example": "2019-10-30T00:00:00.000Z"
+          }
+        },
+        "description": "ConsentRequest"
+      },
+      "Consent": {
+        "title": "Consent",
+        "type": "object",
+        "properties": {
+          "_links": {
+            "$ref": "#/components/schemas/AccountLinks"
+          },
+          "access": {
+            "$ref": "#/components/schemas/ScimAccountAccess"
+          },
+          "consentId": {
+            "type": "string",
+            "description": "Identification of the consent resource as it is used in the API structure"
+          },
+          "consentStatus": {
+            "type": "string",
+            "description": "Authentication status of the consent"
+          },
+          "frequencyPerDay": {
+            "type": "integer",
+            "description": "The maximum number of request, this consent can be used for per day, this is default 4.",
+            "format": "int32"
+          },
+          "lastActionDate": {
+            "type": "string",
+            "description": "This date is containing the date of the last action on the consent object either through the XS2A interface or the PSU/ASPSP interface having an impact on the status."
+          },
+          "recurringIndicator": {
+            "type": "boolean",
+            "description": "true if the consent should be authorised for multiple requests, false of the consent should be authorised for only one request"
+          },
+          "validUntil": {
+            "type": "string",
+            "description": "The date of when the consent should expire in ISODate Format. If a maximal available date is requested, a date in far future is to be used: '9999-12-31'.\n",
+            "example": "2019-10-30T00:00:00.000Z"
+          }
+        },
+        "description": "Consent"
+      },
+      "ConsentLinks": {
+        "title": "ConsentLinks",
+        "type": "object",
+        "properties": {
+          "scaRedirect": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "scaStatus": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "self": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Link"
+          }
+        },
+        "description": "A collection of links"
+      },
+      "ConsentResponse": {
+        "title": "ConsentResponse",
+        "type": "object",
+        "properties": {
+          "_links": {
+            "$ref": "#/components/schemas/ConsentLinks"
+          },
+          "consentId": {
+            "type": "string"
+          },
+          "consentStatus": {
+            "type": "string"
+          }
+        },
+        "description": "Create and status consent response"
+      },
+      "FcsConsent": {
+        "title": "FcsConsent",
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "consentStatus": {
+            "type": "string",
+            "description": "Authentication status of the consent",
+            "enum": [
+              "RECEIVED",
+              "VALID",
+              "REJECTED",
+              "TERMTPP",
+              "REVOKPSU"
+            ]
+          },
+          "registrationInformation": {
+            "type": "string",
+            "description": "Additional description"
+          }
+        }
+      },
+      "Link": {
+        "title": "Link",
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "description": "URL pointing to a resource",
+            "example": "/v1/link/to/some/resource"
+          }
+        },
+        "description": "Link to a resource"
+      },
+      "ScimAccountAccess": {
+        "title": "ScimAccountAccess",
+        "type": "object",
+        "properties": {
+          "allPsd2": {
+            "type": "string",
+            "example": "allAccounts",
+            "enum": [
+              "allAccounts",
+              "allAccountsWithOwnerName"
+            ]
+          }
+        },
+        "description": "Requested access services"
+      },
+      "TppMessage": {
+        "title": "TppMessage",
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Error category",
+            "example": "ERROR",
+            "enum": [
+              "ERROR",
+              "WARNING"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "Message code to explain the nature of the underlying error.",
+            "example": "CONSENT_UNKNOWN",
+            "enum": [
+              "FORMAT_ERROR",
+              "SERVICE_INVALID",
+              "SERVICE_BLOCKED",
+              "CONSENT_UNKNOWN",
+              "CONSENT_INVALID",
+              "CONSENT_EXPIRED",
+              "..."
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Detailed message description",
+            "example": "Product invalid"
+          }
+        },
+        "description": "TPP Message Information"
+      },
+      "TppMessages": {
+        "title": "TppMessages",
+        "type": "object",
+        "properties": {
+          "tppMessages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TppMessage"
+            }
+          }
+        },
+        "description": "Messages to the TPP on operational issues."
+      }
+    },
+    "parameters": {
+      "tppSignatureCertificate": {
+        "name": "TPP-Signature-Certificate",
+        "in": "header",
+        "description": "The TPP certificate used for signing the request, in base64 encoding.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "MIIEzTCCA7WgAwIBAgIUXiB4 ... DRjdbTI5YebVRci1/mFjbtmHl+SpV8gr91X9un"
+        }
+      },
+      "signature": {
+        "name": "Signature",
+        "in": "header",
+        "description": "Signature as described under [Description of security flow](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows)",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "keyId=\\\"SN=1213456789,CA=CN=PSD2 Test,OU=IT,O=BEC,C=DK\\\",algorithm=\\\"rsa-sha256\\\",headers=\\\"digest x-request-id\\\",signature=\\\"38dlkjDLFJkdjf....\\\""
+        }
+      },
+      "digest": {
+        "name": "Digest",
+        "in": "header",
+        "description": "Digest of the request body created using either SHA-256 or SHA-512 as described under [Description of security flow](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows)",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "SHA-256=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
+        }
+      },
+      "xRequestId": {
+        "name": "X-Request-ID",
+        "in": "header",
+        "description": "ID of the request (in UUID format), unique to the call (generated by the initiating party, who must ensure uniqueness).\n",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "consentId": {
+        "name": "consentId",
+        "in": "path",
+        "description": "The ID of the content resource (as returned by a previous Post operation)\n",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "tppRedirectUri": {
+        "name": "TPP-Redirect-URI",
+        "in": "header",
+        "description": "URI to which the PSU is redirected after SCA.\n",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "tppNokRedirectUri": {
+        "name": "TPP-Nok-Redirect-URI",
+        "in": "header",
+        "description": "URI to which the PSU is redirected in case of a negative result of the SCA.\n",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "tppForceAuth": {
+        "name": "TPP-Force-Auth",
+        "in": "header",
+        "description": "For TPPs to force the PSU authentication to use the web-based authentication. This can be done by setting the header value to \"force-web\". This will deactivate the app-switch based PSU authentication flow.\n",
+        "schema": {
+          "type": "string",
+          "default": "force-web"
+        }
+      }
+    }
+  },
+  "x-ibm-configuration": {
+    "testable": false,
+    "enforced": true,
+    "phase": "realized",
+    "cors": {
+      "enabled": true
+    }
+  },
+  "x-original-swagger-version": "2.0",
+  "x-ibm-endpoints": [
+    {
+      "url": "https://psd2apireplace_with_bank_number.prod.bec.dk/eidas/1.0/v1"
+    }
+  ]
+}

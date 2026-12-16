@@ -1,0 +1,1752 @@
+basePath: /personal
+definitions:
+  AccountDetails:
+    description: Detailed account information
+    properties:
+      _id:
+        description: Internal, technical account identifier
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_BASIC
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      _links:
+        description: 'HATEOAS inspired links: ''rel'' and ''href'''
+        items:
+          $ref: '#/definitions/Link'
+        type: array
+        x-availabilityStatus: Stable
+      account_name:
+        description: Account name
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      account_numbers:
+        description: Account numbers
+        items:
+          $ref: '#/definitions/AccountNumber'
+        type: array
+        x-accessScopes:
+        - ACCOUNTS_BASIC
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      account_type:
+        description: Account type
+        enum:
+        - Current
+        - Savings
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      available_balance:
+        description: Available balance indicates the funds which are available to
+          the account holder at the time of the query
+        type: number
+        x-accessScopes:
+        - ACCOUNTS_BALANCES
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      bank:
+        $ref: '#/definitions/BankInfo'
+        description: Details of bank servicing account
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      booked_balance:
+        description: Booked balance includes all transactions entered on the account
+          at the time of the query
+        type: number
+        x-accessScopes:
+        - ACCOUNTS_BALANCES
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      country:
+        description: Country code where the account is held according to ISO ALPHA-2
+        enum:
+        - FI
+        - SE
+        - DK
+        - 'NO'
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      credit_limit:
+        description: Amount of credit extended to account holder beyond account booked
+          balance
+        type: number
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      currency:
+        description: Currency code according to ISO 4217
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_BASIC
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      latest_transaction_booking_date:
+        description: Date of last transaction booked to the account
+        format: date
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      nickname:
+        description: The nickname of the account set by the customer
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: An early draft of 'nickname' feature yet to come
+        x-availabilityStatus: Draft
+      product:
+        description: Name of the banking product delivered by this account
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      status:
+        description: Status of account
+        enum:
+        - OPEN
+        - CLOSED
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      value_dated_balance:
+        description: Value dated balance is the balance on the basis of which interest
+          is calculated on the account
+        type: number
+        x-accessScopes:
+        - ACCOUNTS_BALANCES
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+    required:
+    - _id
+    - account_name
+    - account_numbers
+    - account_type
+    - available_balance
+    - bank
+    - booked_balance
+    - country
+    - currency
+    - product
+    - status
+    title: AccountDetails
+    type: object
+  AccountDetailsResponse:
+    description: Account details response
+    properties:
+      group_header:
+        $ref: '#/definitions/ResponseHeader'
+        description: Standard format response header
+        x-availabilityStatus: Stable
+      response:
+        $ref: '#/definitions/AccountDetails'
+        description: Payload
+        x-availabilityStatus: Stable
+    title: AccountDetailsResponse
+    type: object
+  AccountNumber:
+    description: Account number
+    properties:
+      _type:
+        description: Type of account number
+        enum:
+        - IBAN
+        - BBAN_NO
+        - BBAN_SE
+        - BBAN_DK
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_BASIC
+        x-availabilityStatus: Stable
+      value:
+        description: Actual account number
+        example: FI1350001520000081
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_BASIC
+        x-availabilityStatus: Stable
+    required:
+    - _type
+    - value
+    title: AccountNumber
+    type: object
+  BankInfo:
+    description: Bank information
+    properties:
+      bic:
+        description: Business Identifier Code of account servicing institution according
+          to ISO 9362.
+        enum:
+        - NDEAFIHH
+        - NDEASESS
+        - NDEADKKK
+        - NDEANOKK
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityStatus: Stable
+      country:
+        description: Country code according to ISO Alpha-2
+        enum:
+        - FI
+        - SE
+        - DK
+        - 'NO'
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityStatus: Stable
+      name:
+        description: Nordea
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_DETAILS
+        x-availabilityStatus: Stable
+    required:
+    - bic
+    - country
+    - name
+    title: BankInfo
+    type: object
+  CreateAccountRequest:
+    description: Basic account information
+    properties:
+      account_name:
+        description: Account name
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      account_numbers:
+        description: Account numbers
+        items:
+          $ref: '#/definitions/AccountNumber'
+        type: array
+        x-availabilityStatus: Sandbox Only - Stable
+      account_type:
+        description: Account type
+        enum:
+        - Current
+        - Savings
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      available_balance:
+        description: Available balance indicates the funds which are available to
+          the account holder at the time of the query
+        type: number
+        x-availabilityStatus: Sandbox Only - Stable
+      booked_balance:
+        description: Booked balance includes all transactions entered on the account
+          at the time of the query
+        type: number
+        x-availabilityStatus: Sandbox Only - Stable
+      country:
+        description: Country code where the account is held according to ISO ALPHA-2
+        enum:
+        - FI
+        - SE
+        - DK
+        - 'NO'
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      credit_limit:
+        description: Amount of credit extended to account holder beyond account booked
+          balance
+        type: number
+        x-availabilityStatus: Sandbox Only - Stable
+      currency:
+        description: Currency code according to ISO 4217
+        enum:
+        - AED
+        - AFN
+        - ALL
+        - AMD
+        - ANG
+        - AOA
+        - ARS
+        - AUD
+        - AWG
+        - AZN
+        - BAM
+        - BBD
+        - BDT
+        - BGN
+        - BHD
+        - BIF
+        - BMD
+        - BND
+        - BOB
+        - BOV
+        - BRL
+        - BSD
+        - BTN
+        - BWP
+        - BYN
+        - BYR
+        - BZD
+        - CAD
+        - CDF
+        - CHE
+        - CHF
+        - CHW
+        - CLF
+        - CLP
+        - CNY
+        - COP
+        - COU
+        - CRC
+        - CUC
+        - CUP
+        - CVE
+        - CZK
+        - DJF
+        - DKK
+        - DOP
+        - DZD
+        - EGP
+        - ERN
+        - ETB
+        - EUR
+        - FJD
+        - FKP
+        - GBP
+        - GGP
+        - GEL
+        - GHS
+        - GIP
+        - GMD
+        - GNF
+        - GTQ
+        - GYD
+        - HKD
+        - HNL
+        - HRK
+        - HTG
+        - HUF
+        - IDR
+        - ILS
+        - IMP
+        - INR
+        - IQD
+        - IRR
+        - ISK
+        - JEP
+        - JMD
+        - JOD
+        - JPY
+        - KES
+        - KGS
+        - KHR
+        - KMF
+        - KPW
+        - KRW
+        - KWD
+        - KYD
+        - KZT
+        - LAK
+        - LBP
+        - LKR
+        - LRD
+        - LSL
+        - LYD
+        - MAD
+        - MDL
+        - MGA
+        - MKD
+        - MMK
+        - MNT
+        - MOP
+        - MRU
+        - MUR
+        - MVR
+        - MWK
+        - MXN
+        - MXV
+        - MYR
+        - MZN
+        - NAD
+        - NGN
+        - NIO
+        - NOK
+        - NPR
+        - NZD
+        - OMR
+        - PAB
+        - PEN
+        - PGK
+        - PHP
+        - PKR
+        - PLN
+        - PYG
+        - QAR
+        - RON
+        - RSD
+        - RUB
+        - RWF
+        - SAR
+        - SBD
+        - SCR
+        - SDG
+        - SEK
+        - SGD
+        - SHP
+        - SLL
+        - SOS
+        - SPL
+        - SRD
+        - SSP
+        - STN
+        - SVC
+        - SYP
+        - SZL
+        - THB
+        - TJS
+        - TMT
+        - TND
+        - TOP
+        - TRY
+        - TTD
+        - TVD
+        - TWD
+        - TZS
+        - UAH
+        - UGX
+        - USD
+        - USN
+        - UYI
+        - UYU
+        - UZS
+        - VEF
+        - VND
+        - VUV
+        - WST
+        - XAF
+        - XAG
+        - XAU
+        - XBA
+        - XBB
+        - XBC
+        - XBD
+        - XCD
+        - XDR
+        - XOF
+        - XPD
+        - XPF
+        - XPT
+        - XSU
+        - XTS
+        - XUA
+        - XXX
+        - YER
+        - ZAR
+        - ZMW
+        - ZWD
+        - CHN
+        - EEK
+        - LVL
+        - MRO
+        - STD
+        - TRL
+        - ZWL
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      latest_transaction_booking_date:
+        description: Date of last transaction booked to the account
+        format: date
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      nickname:
+        description: Account nickname
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      product:
+        description: Name of the banking product delivered by this account
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      status:
+        description: Status of account
+        enum:
+        - OPEN
+        - CLOSED
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      value_dated_balance:
+        description: Value dated balance is the balance on the basis of which interest
+          is calculated on the account
+        type: number
+        x-availabilityStatus: Sandbox Only - Stable
+    required:
+    - account_name
+    - account_numbers
+    - account_type
+    - available_balance
+    - booked_balance
+    - country
+    - currency
+    - product
+    - status
+    title: CreateAccountRequest
+    type: object
+  CreateTransactionRequest:
+    description: Transaction details
+    properties:
+      amount:
+        description: Transaction value
+        type: number
+        x-availabilityStatus: Sandbox Only - Stable
+      balance_after_transaction:
+        description: 'Balance after transaction. Exemption for Denmark: it can take
+          up to 24 hours for the balance to be updated after a transaction is made.
+          Exemption for Finland: not available.'
+        type: number
+        x-availabilityStatus: Sandbox Only - Stable
+        x-notSupportedCountries:
+        - FI
+      booking_date:
+        description: Date transaction was booked to the account ledger
+        format: date
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      card_number:
+        description: 4 digits of card number of the transaction
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+        x-notSupportedCountries:
+        - DK
+      counterparty_account:
+        description: Counterparty account details
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+        x-notSupportedCountries:
+        - DK
+      counterparty_name:
+        description: Counterparty name
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+        x-notSupportedCountries:
+        - DK
+      currency:
+        description: Currency code according to ISO 4217
+        enum:
+        - AED
+        - AFN
+        - ALL
+        - AMD
+        - ANG
+        - AOA
+        - ARS
+        - AUD
+        - AWG
+        - AZN
+        - BAM
+        - BBD
+        - BDT
+        - BGN
+        - BHD
+        - BIF
+        - BMD
+        - BND
+        - BOB
+        - BOV
+        - BRL
+        - BSD
+        - BTN
+        - BWP
+        - BYN
+        - BYR
+        - BZD
+        - CAD
+        - CDF
+        - CHE
+        - CHF
+        - CHW
+        - CLF
+        - CLP
+        - CNY
+        - COP
+        - COU
+        - CRC
+        - CUC
+        - CUP
+        - CVE
+        - CZK
+        - DJF
+        - DKK
+        - DOP
+        - DZD
+        - EGP
+        - ERN
+        - ETB
+        - EUR
+        - FJD
+        - FKP
+        - GBP
+        - GGP
+        - GEL
+        - GHS
+        - GIP
+        - GMD
+        - GNF
+        - GTQ
+        - GYD
+        - HKD
+        - HNL
+        - HRK
+        - HTG
+        - HUF
+        - IDR
+        - ILS
+        - IMP
+        - INR
+        - IQD
+        - IRR
+        - ISK
+        - JEP
+        - JMD
+        - JOD
+        - JPY
+        - KES
+        - KGS
+        - KHR
+        - KMF
+        - KPW
+        - KRW
+        - KWD
+        - KYD
+        - KZT
+        - LAK
+        - LBP
+        - LKR
+        - LRD
+        - LSL
+        - LYD
+        - MAD
+        - MDL
+        - MGA
+        - MKD
+        - MMK
+        - MNT
+        - MOP
+        - MRU
+        - MUR
+        - MVR
+        - MWK
+        - MXN
+        - MXV
+        - MYR
+        - MZN
+        - NAD
+        - NGN
+        - NIO
+        - NOK
+        - NPR
+        - NZD
+        - OMR
+        - PAB
+        - PEN
+        - PGK
+        - PHP
+        - PKR
+        - PLN
+        - PYG
+        - QAR
+        - RON
+        - RSD
+        - RUB
+        - RWF
+        - SAR
+        - SBD
+        - SCR
+        - SDG
+        - SEK
+        - SGD
+        - SHP
+        - SLL
+        - SOS
+        - SPL
+        - SRD
+        - SSP
+        - STN
+        - SVC
+        - SYP
+        - SZL
+        - THB
+        - TJS
+        - TMT
+        - TND
+        - TOP
+        - TRY
+        - TTD
+        - TVD
+        - TWD
+        - TZS
+        - UAH
+        - UGX
+        - USD
+        - USN
+        - UYI
+        - UYU
+        - UZS
+        - VEF
+        - VND
+        - VUV
+        - WST
+        - XAF
+        - XAG
+        - XAU
+        - XBA
+        - XBB
+        - XBC
+        - XBD
+        - XCD
+        - XDR
+        - XOF
+        - XPD
+        - XPF
+        - XPT
+        - XSU
+        - XTS
+        - XUA
+        - XXX
+        - YER
+        - ZAR
+        - ZMW
+        - ZWD
+        - CHN
+        - EEK
+        - LVL
+        - MRO
+        - STD
+        - TRL
+        - ZWL
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      currency_rate:
+        description: Currency code according to ISO 4217
+        type: number
+        x-availabilityStatus: Sandbox Only - Stable
+      message:
+        description: Message from remitter to beneficiary. In Finland this may alternatively
+          include a short description of the transaction e.g. 'Automaattiotto'
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+        x-notSupportedCountries:
+        - DK
+      narrative:
+        description: Transaction narrative (customer custom message)
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      original_currency:
+        description: Currency code according to ISO 4217
+        enum:
+        - AED
+        - AFN
+        - ALL
+        - AMD
+        - ANG
+        - AOA
+        - ARS
+        - AUD
+        - AWG
+        - AZN
+        - BAM
+        - BBD
+        - BDT
+        - BGN
+        - BHD
+        - BIF
+        - BMD
+        - BND
+        - BOB
+        - BOV
+        - BRL
+        - BSD
+        - BTN
+        - BWP
+        - BYN
+        - BYR
+        - BZD
+        - CAD
+        - CDF
+        - CHE
+        - CHF
+        - CHW
+        - CLF
+        - CLP
+        - CNY
+        - COP
+        - COU
+        - CRC
+        - CUC
+        - CUP
+        - CVE
+        - CZK
+        - DJF
+        - DKK
+        - DOP
+        - DZD
+        - EGP
+        - ERN
+        - ETB
+        - EUR
+        - FJD
+        - FKP
+        - GBP
+        - GGP
+        - GEL
+        - GHS
+        - GIP
+        - GMD
+        - GNF
+        - GTQ
+        - GYD
+        - HKD
+        - HNL
+        - HRK
+        - HTG
+        - HUF
+        - IDR
+        - ILS
+        - IMP
+        - INR
+        - IQD
+        - IRR
+        - ISK
+        - JEP
+        - JMD
+        - JOD
+        - JPY
+        - KES
+        - KGS
+        - KHR
+        - KMF
+        - KPW
+        - KRW
+        - KWD
+        - KYD
+        - KZT
+        - LAK
+        - LBP
+        - LKR
+        - LRD
+        - LSL
+        - LYD
+        - MAD
+        - MDL
+        - MGA
+        - MKD
+        - MMK
+        - MNT
+        - MOP
+        - MRU
+        - MUR
+        - MVR
+        - MWK
+        - MXN
+        - MXV
+        - MYR
+        - MZN
+        - NAD
+        - NGN
+        - NIO
+        - NOK
+        - NPR
+        - NZD
+        - OMR
+        - PAB
+        - PEN
+        - PGK
+        - PHP
+        - PKR
+        - PLN
+        - PYG
+        - QAR
+        - RON
+        - RSD
+        - RUB
+        - RWF
+        - SAR
+        - SBD
+        - SCR
+        - SDG
+        - SEK
+        - SGD
+        - SHP
+        - SLL
+        - SOS
+        - SPL
+        - SRD
+        - SSP
+        - STN
+        - SVC
+        - SYP
+        - SZL
+        - THB
+        - TJS
+        - TMT
+        - TND
+        - TOP
+        - TRY
+        - TTD
+        - TVD
+        - TWD
+        - TZS
+        - UAH
+        - UGX
+        - USD
+        - USN
+        - UYI
+        - UYU
+        - UZS
+        - VEF
+        - VND
+        - VUV
+        - WST
+        - XAF
+        - XAG
+        - XAU
+        - XBA
+        - XBB
+        - XBC
+        - XBD
+        - XCD
+        - XDR
+        - XOF
+        - XPD
+        - XPF
+        - XPT
+        - XSU
+        - XTS
+        - XUA
+        - XXX
+        - YER
+        - ZAR
+        - ZMW
+        - ZWD
+        - CHN
+        - EEK
+        - LVL
+        - MRO
+        - STD
+        - TRL
+        - ZWL
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      original_currency_amount:
+        description: Foreign transaction amount in original currency
+        type: number
+        x-availabilityStatus: Sandbox Only - Stable
+      own_message:
+        description: Text message for the account holder's own use
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+        x-notSupportedCountries:
+        - FI
+        - DK
+      payment_date:
+        description: Payment date of the transaction
+        format: date
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+        x-notSupportedCountries:
+        - DK
+      reference:
+        description: Reference number
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+        x-notSupportedCountries:
+        - DK
+      status:
+        description: Status of the transaction
+        enum:
+        - reserved
+        - billed
+        - confirmed
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      transaction_date:
+        description: Date on which transaction was enacted
+        format: date
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      type_description:
+        description: Description of the type of transaction, e.g. Cash withdrawal,
+          Account transfer, etc. (localized)
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      value_date:
+        description: Value date of the transaction, used for interest calculation
+        format: date
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+    required:
+    - amount
+    - currency
+    - status
+    title: CreateTransactionRequest
+    type: object
+  ErrorPayload:
+    description: Error response body
+    properties:
+      failures:
+        description: More details on the occurred error
+        items:
+          $ref: '#/definitions/Failure'
+        type: array
+        x-availabilityStatus: Stable
+      request:
+        $ref: '#/definitions/RequestEcho'
+        description: Error details
+        x-availabilityStatus: Stable
+    title: ErrorPayload
+    type: object
+  ErrorResponse:
+    description: Error response
+    properties:
+      error:
+        $ref: '#/definitions/ErrorPayload'
+        description: Payload
+        x-availabilityStatus: Stable
+      group_header:
+        $ref: '#/definitions/ResponseHeader'
+        description: Standard format response header
+        x-availabilityStatus: Stable
+    title: ErrorResponse
+    type: object
+  Failure:
+    description: Validation error
+    properties:
+      code:
+        description: Failure code
+        type: string
+        x-availabilityStatus: Stable
+      description:
+        description: Failure description
+        type: string
+        x-availabilityStatus: Stable
+      path:
+        description: JSON path of the failing element if applicable
+        type: string
+        x-availabilityStatus: Stable
+      type:
+        description: Type of the validation error, e.g. NotNull
+        type: string
+        x-availabilityStatus: Stable
+    title: Failure
+    type: object
+  Link:
+    description: Context specific link (only GET supported)
+    properties:
+      href:
+        description: Relative path to the linked resource
+        type: string
+        x-availabilityStatus: Stable
+      rel:
+        description: Describes the nature of the link, e.g. 'details' for a link to
+          the detailed information of a listed resource.
+        type: string
+        x-availabilityStatus: Stable
+    title: Link
+    type: object
+  Pagination:
+    description: Details of paginated response
+    properties:
+      continuation_key:
+        description: Resource listing may return a continuationKey if there's more
+          results available. Request may be retried with the continuationKey, but
+          otherwise same parameters, in order to get more results.
+        type: string
+        x-availabilityStatus: Stable
+    title: Pagination
+    type: object
+  RequestEcho:
+    description: Original request information
+    properties:
+      url:
+        description: Original request url
+        type: string
+        x-availabilityStatus: Stable
+    title: RequestEcho
+    type: object
+  ResponseHeader:
+    description: External response header
+    properties:
+      creation_date_time:
+        description: Response creation time
+        format: date-time
+        type: string
+        x-availabilityStatus: Stable
+      http_code:
+        description: HTTP code for response
+        example: 200
+        format: int32
+        type: integer
+        x-availabilityStatus: Stable
+      message_identification:
+        description: Original request id for correlation purposes
+        type: string
+        x-availabilityStatus: Stable
+      message_pagination:
+        $ref: '#/definitions/Pagination'
+        description: Details of paginated response
+        x-availabilityStatus: Stable
+    title: ResponseHeader
+    type: object
+  Transaction:
+    description: Transaction details
+    properties:
+      amount:
+        description: Negative amount indicates debit transaction
+        type: number
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      balance_after_transaction:
+        description: 'Balance after transaction. Exemption for Denmark: it can take
+          up to 24 hours for the balance to be updated after a transaction is made.
+          Exemption for Finland: not available.'
+        type: number
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      booking_date:
+        description: Date transaction was booked to the account ledger
+        format: date
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      card_number:
+        description: 4 digits of card number of the transaction
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+        x-notSupportedCountries:
+        - DK
+      counterparty_account:
+        description: Counterparty account details
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      counterparty_name:
+        description: Counterparty name
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      currency:
+        description: Currency code according to ISO 4217
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      currency_rate:
+        description: Currency code according to ISO 4217
+        type: number
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      message:
+        description: Message from remitter to beneficiary. In Finland this may alternatively
+          include a short description of the transaction e.g. 'Automaattiotto'
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      narrative:
+        description: Transaction narrative (customer custom message)
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      original_currency:
+        description: Currency code according to ISO 4217
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      original_currency_amount:
+        description: Foreign transaction amount in original currency
+        type: number
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      own_message:
+        description: Text message for the account holder's own use
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+        x-notSupportedCountries:
+        - FI
+      payment_date:
+        description: Payment date of the transaction
+        format: date
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      reference:
+        description: Reference number
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      status:
+        description: Status of the transaction
+        enum:
+        - reserved
+        - billed
+        - confirmed
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      transaction_date:
+        description: Date on which transaction was enacted
+        format: date
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      transaction_id:
+        description: Unique transaction identifier as defined by the bank. Exemption
+          for Denmark is that the transaction identifier changes when the transaction
+          is finally booked
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      type_description:
+        description: Description of the type of transaction, e.g. Cash withdrawal,
+          Account transfer, etc. (localized)
+        example: ATM Cash Withdrawal
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      value_date:
+        description: Value date of the transaction, used for interest calculation
+        format: date
+        type: string
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+    required:
+    - booking_date
+    - currency
+    - status
+    - transaction_id
+    title: Transaction
+    type: object
+  TransactionList:
+    description: List of transactions
+    properties:
+      _links:
+        description: 'HATEOAS inspired links: ''rel'' and ''href'''
+        items:
+          $ref: '#/definitions/Link'
+        type: array
+        x-availabilityStatus: Stable
+      account_number:
+        $ref: '#/definitions/AccountNumber'
+        description: Account number
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+      transactions:
+        description: Listed transactions
+        items:
+          $ref: '#/definitions/Transaction'
+        type: array
+        x-accessScopes:
+        - ACCOUNTS_TRANSACTIONS
+        x-availabilityInfo: V5 - New Account Identifier
+        x-availabilityStatus: Stable
+    title: TransactionList
+    type: object
+  TransactionListResponse:
+    description: Transaction history response
+    properties:
+      group_header:
+        $ref: '#/definitions/ResponseHeader'
+        description: Standard format response header
+        x-availabilityStatus: Stable
+      response:
+        $ref: '#/definitions/TransactionList'
+        description: Payload
+        x-availabilityStatus: Stable
+    title: TransactionListResponse
+    type: object
+host: api.nordeaopenbanking.com
+info:
+  contact:
+    email: support@nordeaopenbanking.com
+    name: Open Banking team
+    url: https://nordeaopenbanking.com
+  description: Nordea Dynamic Sandbox Accounts API v5
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  title: Dynamic Sandbox Accounts API
+  version: '5.0'
+  x-ibm-name: dynamic-sandbox-v5
+  x-version: '5.0'
+paths:
+  /v5/accounts:
+    post:
+      consumes:
+      - application/json
+      deprecated: false
+      operationId: createAccountUsingPOST_1
+      parameters:
+      - description: 'The Digest Header header as defined in [RFC3230] contains a
+          Hash of the message body. The only hash algorithms that may be used to calculate
+          the Digest within the context of this specification are SHA-256 and SHA-512
+          as defined in [RFC5843]. For POST with ''application/x-www-form-urlencoded''
+          content type Digest should be calculated for normalized string created from
+          request parameters like this: ''param1&#61;value1&#38;param2&#61;value2''.
+          It is important that parameters should be placed in alphabetic order'
+        in: header
+        name: Digest
+        required: true
+        type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: false
+        type: string
+      - description: Create new sandbox account payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateAccountRequest'
+        x-availabilityStatus: Sandbox Only - Stable
+      produces:
+      - application/json
+      responses:
+        '201':
+          description: Successful created account
+          schema:
+            $ref: '#/definitions/AccountDetailsResponse'
+        '400':
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '401':
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '403':
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '404':
+          description: Resource not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - DecoupledAuth:
+        - ACCOUNTS_BASIC
+        - ACCOUNTS_BALANCES
+        - ACCOUNTS_DETAILS
+        - ACCOUNTS_TRANSACTIONS
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - ACCOUNTS_BASIC
+        - ACCOUNTS_BALANCES
+        - ACCOUNTS_DETAILS
+        - ACCOUNTS_TRANSACTIONS
+        - PAYMENTS_MULTIPLE
+      summary: Create account
+      tags:
+      - Dynamic Sandbox Api
+      x-availabilityStatus: Sandbox Only - Stable
+  /v5/accounts/{id}:
+    delete:
+      deprecated: false
+      operationId: deleteUserDefinedAccountUsingDELETE_1
+      parameters:
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: false
+        type: string
+      - description: Internal, technical account identifier
+        in: path
+        name: id
+        required: true
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      produces:
+      - application/json
+      responses:
+        '204':
+          description: Successful deleted account
+        '400':
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '401':
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '403':
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - DecoupledAuth:
+        - ACCOUNTS_BASIC
+        - ACCOUNTS_BALANCES
+        - ACCOUNTS_DETAILS
+        - ACCOUNTS_TRANSACTIONS
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - ACCOUNTS_BASIC
+        - ACCOUNTS_BALANCES
+        - ACCOUNTS_DETAILS
+        - ACCOUNTS_TRANSACTIONS
+        - PAYMENTS_MULTIPLE
+      summary: Delete account
+      tags:
+      - Dynamic Sandbox Api
+      x-availabilityStatus: Sandbox Only - Stable
+  /v5/accounts/{id}/transactions:
+    post:
+      consumes:
+      - application/json
+      deprecated: false
+      operationId: createTransactionUsingPOST_1
+      parameters:
+      - description: 'The Digest Header header as defined in [RFC3230] contains a
+          Hash of the message body. The only hash algorithms that may be used to calculate
+          the Digest within the context of this specification are SHA-256 and SHA-512
+          as defined in [RFC5843]. For POST with ''application/x-www-form-urlencoded''
+          content type Digest should be calculated for normalized string created from
+          request parameters like this: ''param1&#61;value1&#38;param2&#61;value2''.
+          It is important that parameters should be placed in alphabetic order'
+        in: header
+        name: Digest
+        required: true
+        type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: false
+        type: string
+      - description: Internal, technical account identifier
+        in: path
+        name: id
+        required: true
+        type: string
+        x-availabilityStatus: Sandbox Only - Stable
+      - description: Create new sandbox transaction payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/CreateTransactionRequest'
+        x-availabilityStatus: Sandbox Only - Stable
+      produces:
+      - application/json
+      responses:
+        '201':
+          description: Successful created transaction
+          schema:
+            $ref: '#/definitions/TransactionListResponse'
+        '400':
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '401':
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '403':
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        '404':
+          description: Resource not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      security:
+      - DecoupledAuth:
+        - ACCOUNTS_BASIC
+        - ACCOUNTS_BALANCES
+        - ACCOUNTS_DETAILS
+        - ACCOUNTS_TRANSACTIONS
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - ACCOUNTS_BASIC
+        - ACCOUNTS_BALANCES
+        - ACCOUNTS_DETAILS
+        - ACCOUNTS_TRANSACTIONS
+        - PAYMENTS_MULTIPLE
+      summary: Create transaction
+      tags:
+      - Dynamic Sandbox Api
+      x-availabilityStatus: Sandbox Only - Stable
+securityDefinitions:
+  DecoupledAuth:
+    authorizationUrl: /v4/authorize-decoupled
+    flow: accessCode
+    scopes:
+      ACCOUNTS_BALANCES: Account information with balances
+      ACCOUNTS_BASIC: Account information
+      ACCOUNTS_DETAILS: Account information with details
+      ACCOUNTS_TRANSACTIONS: Account's transactions
+      PAYMENTS_MULTIPLE: Payments Multiple
+    tokenUrl: /v4/authorize-decoupled/token
+    type: oauth2
+    x-authSubType: decoupled-auth
+    x-codeStatusDescription: Returns code when authorization second step is finished
+    x-codeStatusUrl: /v4/authorize-decoupled
+  OAuth2:
+    authorizationUrl: /v4/authorize
+    flow: accessCode
+    scopes:
+      ACCOUNTS_BALANCES: Account information with balances
+      ACCOUNTS_BASIC: Account information
+      ACCOUNTS_DETAILS: Account information with details
+      ACCOUNTS_TRANSACTIONS: Account's transactions
+      PAYMENTS_MULTIPLE: Payments Multiple
+    tokenUrl: /v4/authorize/token
+    type: oauth2
+swagger: '2.0'
+tags:
+- description: Dynamic Sandbox Api allows to modify sandbox data
+  name: Dynamic Sandbox Api

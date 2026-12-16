@@ -1,0 +1,3704 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "PSD2 PIS - Payment Initiation Service",
+    "description": "The PIS API implements the Payment Initiation Service parts of the PSD2 specification, and provides the following services to authorized TPPs:\n* Initiation and update of a payment request\n* Status information of a payment\n* Singing baskets - authorising several transactions with one SCA operation\n\nAccess to the Payment Initiation Service API is controlled through the general onboarding/enrollment flow. I.e. the API is only accessible to valid TPPs, who have completed the enrollment in order to upload and verify their qualified certificates. By accessing the API, you confirm that you already have status as an authorized TPP - or (for sandbox access only) that your application has been submitted to a local NCA and is pending approval. Only TPPs who can document their authorization status are elegible for support.\n\nThe PIS API is part of the general PSD2 XS2A implementation and works in the same security context. In addition to the information contained below, all communication, headers and additional steps adhere to the general [security model and flows](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows). Refer to this link for up to date information on required security headers.\n\nThe API is implemented against [Berlin Group XS2A version 1.3](https://www.berlin-group.org/psd2-access-to-bank-accounts).\n**Note about this version**\nThis version of the PIS API now also supports testing of security and SCA flows in sandbox with full security context.\n* The sandbox API works on (stateless) mocked data. The mock API simulates creation of a payment request, but no simulation of actual payment is done. And nor will creation of a payment request cause any mutation of state with respect to subsequent calls to inquery the payment request details or status.\n* The sandbox Payment API entries will be deleted one month after being created.\n* The security model for TPP enrollment and PSU authentication/authorization is implemented and enforced for both production and sandbox API\n\n**Access to API Endpoints**\n\n**Production and sandbox access:** Prior to calling the API the TPP must complete the (one-time) process for Onboarding on a per-bank basis. Separate API URL/host endpoints are required for each bank under the BEC Umbrella. Consult the Environments section for information on URL schemas in production and sandbox environments. See list of included ASPSPs and their corresponding urls by following this link. The X-IBM-Client-Id attribute is not required in this version.\n\n**Production and Sandbox endpoints**\n\nProduction: https://psd2api{bank_id}.prod.bec.dk/eidas/5.0/v1\nSandbox: https://psd2testapi{bank_id}.prod.bec.dk/eidas/5.0/v1\n\n**Changes that were made to payments in version 5.0.1**\n* structured addresses validations changed\n\n**Changes that were made to payments in version 5.0.1**\n* Address schema updated: pure unstructured addresses are sunset as of November 2026. Only structured addresses are supported. Hybrid addresses (structured fields + unstructured lines) are not supported.\n* Address field maxLength values corrected to match ISO 20022 spec: streetName (70), buildingName (35), townName (35), townLocationName (35), districtName (35).\n* Address `townName` is now conditionally mandatory — required when an address is provided (together with `country`).\n* `creditorNameAndAddress` and `debtorNameAndAddress` removed from `RemittanceInformationStructured` — hybrid addresses are not supported.\n* `remittanceInformationStructured.longDescription` maxLength corrected to 140 characters for all payment types.\n* Party name fields (`creditorName`, `debtorName`, `ultimateCreditor`, `ultimateDebtor`) maxLength updated to 140. Validation is payment-type specific: max 70 characters for sepa-credit-transfers & instant-domestic-credit-transfers; max 140 for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers.\n* `creditorName` is now required for all payment products.\n* `chargeBearer` for SEPA: only SLEV is allowed (set automatically by Java if not provided). For cross-border-credit-transfers: SHAR, DEBT and CRED are allowed.",
+    "contact": {
+      "name": "BEC PSD2 Support",
+      "url": "https://apiportal.prod.bec.dk/openbanking/sandbox/",
+      "email": "becdirekte@bec.dk"
+    },
+    "license": {
+      "name": "The API is made available to TPPs who have been authorized for the relevant roles by a NCA - or to TPPs applying to be authorized at a NCA with approval pending."
+    },
+    "version": "5.0.2",
+    "x-ibm-name": "psd2-bg-payment-initiation-api-pis"
+  },
+  "servers": [
+    {
+      "url": "https://psd2apireplace_bank_number.prod.bec.dk/eidas/5.0/v1",
+      "description": "production"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Berlin Group Payment Initiation",
+      "description": "Payment Initiation Service (PIS) offers the following services:\n* Initiation and update of a payment request\n* Status information of a payment"
+    }
+  ],
+  "paths": {
+    "/{paymentService}/{paymentProduct}": {
+      "post": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint initializes payment for specific payment product. bulk-payments are only available for corporate customers.",
+        "operationId": "postInitiatePaymentUsingPOST",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/tppNokRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          },
+          {
+            "$ref": "#/components/parameters/tppExplicitAuthorisationPreferred"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Payment initiation payload. See the Payment Initiation model for Details",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PaymentInitiation"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PeriodicPaymentInitiation"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BulkPaymentInitiation"
+                  }
+                ]
+              },
+              "examples": {
+                "singlePayment": {
+                  "summary": "Single Instant Domestic Payment",
+                  "value": {
+                    "instructedAmount": {
+                      "amount": 100,
+                      "currency": "DKK"
+                    },
+                    "creditorName": "Joe Doe",
+                    "creditorAccount": {
+                      "bban": "59994444526"
+                    }
+                  }
+                },
+                "periodicPayment": {
+                  "summary": "Periodic Domestic Payment",
+                  "value": {
+                    "instructedAmount": {
+                      "amount": 100,
+                      "currency": "DKK"
+                    },
+                    "debtorAccount": {
+                      "bban": "53912645932"
+                    },
+                    "frequency": "Monthly",
+                    "creditorAccount": {
+                      "bban": "53010356283"
+                    },
+                    "endToEndIdentification": "12345",
+                    "remittanceInformationStructured": {
+                      "shortDescription": "test 1"
+                    },
+                    "creditorName": "Joe Doe",
+                    "startDate": "2025-11-14T00:00:00.000Z",
+                    "dayOfExecution": "1"
+                  }
+                },
+                "domesticBulkPayment": {
+                  "summary": "Domestic Bulk Payment",
+                  "value": {
+                    "debtorAccount": {
+                      "bban": "59990588526"
+                    },
+                    "requestedExecutionDate": "2025-11-28",
+                    "paymentInformationId": "test payment information",
+                    "payments": [
+                      {
+                        "instructedAmount": {
+                          "amount": 100,
+                          "currency": "DKK"
+                        },
+                        "creditorName": "Joe Doe",
+                        "creditorAccount": {
+                          "bban": "59990333029"
+                        }
+                      },
+                      {
+                        "instructedAmount": {
+                          "amount": 100,
+                          "currency": "DKK"
+                        },
+                        "creditorName": "Joe Doe",
+                        "creditorAccount": {
+                          "bban": "59990333029"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentInitiationResponse"
+                },
+                "examples": {
+                  "authObjectHasBeenCreated": {
+                    "summary": "TPP hasn't chosen an explicit authorisation",
+                    "value": {
+                      "_links": {
+                        "self": {
+                          "href": "/eidas/5.0/v1/payments/instant-domestic-credit-transfers/48659f7a-2ded-11e9-b210-d663bd873d93"
+                        },
+                        "status": {
+                          "href": "/eidas/5.0/v1/payments/instant-domestic-credit-transfers/48659f7a-2ded-11e9-b210-d663bd873d93/status"
+                        },
+                        "scaStatus": {
+                          "href": "/eidas/5.0/v1/payments/instant-domestic-credit-transfers/48659f7a-2ded-11e9-b210-d663bd873d93/authorisations/0e7d3bf0-6b91-48f7-8e47-166726661105"
+                        },
+                        "scaRedirect": {
+                          "href": "https://some-bank.dk/openbanking/Authorize/payment?id=0e7d3bf0-6b91-48f7-8e47-166726661105"
+                        }
+                      },
+                      "paymentId": "48659f7a-2ded-11e9-b210-d663bd873d93",
+                      "transactionStatus": "RCVD"
+                    }
+                  },
+                  "authObjectHasntBeenCreated": {
+                    "summary": "TPP has chosen explicit authorisation",
+                    "value": {
+                      "_links": {
+                        "self": {
+                          "href": "/eidas/5.0/v1/payments/instant-domestic-credit-transfers/48659f7a-2ded-11e9-b210-d663bd873d93"
+                        },
+                        "status": {
+                          "href": "/eidas/5.0/v1/payments/instant-domestic-credit-transfers/48659f7a-2ded-11e9-b210-d663bd873d93/status"
+                        }
+                      },
+                      "paymentId": "48659f7a-2ded-11e9-b210-d663bd873d93",
+                      "transactionStatus": "RCVD"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "Payment Initiation Payload"
+      }
+    },
+    "/{paymentService}/{paymentProduct}/{paymentId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint gets detailed information of specific payment",
+        "operationId": "getPeriodicPaymentInitiationInfoUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Please note that for <code>bulk-payments</code> the <code>BulkPaymentInitiationInfoResponse</code> response (that contains array of payment initiation requests) is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PaymentInitiationInfoResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BulkPaymentInitiationInfoResponse"
+                    }
+                  ]
+                },
+                "examples": {
+                  "singlePayment": {
+                    "summary": "Single Instant Domestic Payment",
+                    "value": {
+                      "instructedAmount": {
+                        "amount": 100,
+                        "currency": "DKK"
+                      },
+                      "creditorName": "Joe Doe",
+                      "creditorAccount": {
+                        "bban": "59994444526"
+                      },
+                      "endToEndIdentification": "ef2257c6-253e-4919-9e1f-4cce828b7374",
+                      "transactionStatus": "RCVD"
+                    }
+                  },
+                  "bulkPayment": {
+                    "summary": "Bulk Payment Example",
+                    "value": {
+                      "batchBookingPreferred": false,
+                      "debtorAccount": {
+                        "bban": "59994444325"
+                      },
+                      "requestedExecutionDate": "2025-11-28",
+                      "transactionStatus": "RCVD",
+                      "paymentInformationId": "test payment information",
+                      "payments": [
+                        {
+                          "paymentId": "4bfa44bf-84d7-32ce-a77e-3abfd9bc46da",
+                          "instructedAmount": {
+                            "currency": "DKK",
+                            "amount": 1
+                          },
+                          "creditorName": "Joe Doe",
+                          "creditorAccount": {
+                            "bban": "59992222760"
+                          },
+                          "endToEndIdentification": "Payment 1",
+                          "transactionStatus": "RCVD"
+                        },
+                        {
+                          "paymentId": "a64aba76-0cc2-350f-b955-3d7b99737e58",
+                          "instructedAmount": {
+                            "currency": "DKK",
+                            "amount": 1
+                          },
+                          "creditorName": "Joe Doe",
+                          "creditorAccount": {
+                            "bban": "59992222760"
+                          },
+                          "endToEndIdentification": "Payment 2"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint cancels payment initiation previously created",
+        "operationId": "cancelInitiatePaymentUsingDELETE",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Authorization needed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentInitiationCancelResponse"
+                },
+                "example": {
+                  "transactionStatus": "ACSP",
+                  "_links": {
+                    "self": {
+                      "href": "/eidas/5.0/v1/payments/domestic-credit-transfers/e408a5d1-0f1b-3baa-8fd1-676cc5f015e0"
+                    },
+                    "status": {
+                      "href": "/eidas/5.0/v1/payments/domestic-credit-transfers/e408a5d1-0f1b-3baa-8fd1-676cc5f015e0/status"
+                    },
+                    "startAuthorisation": {
+                      "href": "/eidas/5.0/v1/payments/domestic-credit-transfers/e408a5d1-0f1b-3baa-8fd1-676cc5f015e0/cancellation-authorisations"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No content. Initiation deleted, no further actions needed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{paymentService}/{paymentProduct}/{paymentId}/status": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint gets status for specific payment",
+        "operationId": "getPaymentInitiationStatusUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentInitiationStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{paymentService}/{paymentProduct}/{paymentId}/authorisations": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint extracts authorisation sub-resource(s)",
+        "operationId": "getPaymentInitiationAuthorisations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationIdsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint creates an authorisation sub-resource and start the authorisation process. It is for payments which were created with TPP-Explicit-Authorisation-Preferred header.",
+        "operationId": "postAddAuthorisationsForPeriodicPaymentUsingPOST",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{paymentService}/{paymentProduct}/{paymentId}/authorisations/{authorisationId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint retrieves detailed information for a specific authorisation sub-resource",
+        "operationId": "getPaymentInitiationAuthorisationUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "authorisationId",
+            "in": "path",
+            "description": "authorisationId received from payment creation endpoint",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{paymentService}/{paymentProduct}/{paymentId}/cancellation-authorisations": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint extracts cancellation authorisation sub-resource(s)",
+        "operationId": "getCancellationAuthorisationResources",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationIdsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint creates a cancellation authorisation sub-resource and start the authorisation process. Use it for payments that have already been approved and require cancellation approval to be deleted.",
+        "operationId": "createCancellationAuthorisationResource",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/tppNokRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{paymentService}/{paymentProduct}/{paymentId}/cancellation-authorisations/{authorisationId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint retrieves detailed information for a specific cancellation authorisation sub-resource",
+        "operationId": "getCancellationAuthorisationById",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentProduct"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentService"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "authorisationId",
+            "in": "path",
+            "description": "authorisationId received from payment creation endpoint",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/payment-slips/{slip-type}": {
+      "post": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint initializes payment slip for specific FI or Giro card.",
+        "operationId": "postInitiatePaymentSlipUsingPOST",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/tppNokRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          }
+        ],
+        "requestBody": {
+          "description": "Payment Slip initiation payload. See the Payment Slip Initiation model for Details",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentSlipInitiation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentInitiationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "Payment Slip Initiation Payload"
+      }
+    },
+    "/payments/payment-slips/{slip-type}/{paymentId}/authorisations": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint extracts authorisation sub-resource(s)",
+        "operationId": "getPaymentSlipsInitiationAuthorisations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationIdsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint creates an authorisation sub-resource and start the authorisation process. It is for payments which were created with TPP-Explicit-Authorisation-Preferred header.",
+        "operationId": "postAddAuthorisationsForPaymentSlipsUsingPOST",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/payment-slips/{slip-type}/{paymentId}/authorisations/{authorisationId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint retrieves detailed information for a specific payment",
+        "operationId": "getPaymentSlipAuthorisationUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "authorisationId",
+            "in": "path",
+            "description": "authorisationId received from payment creation endpoint",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/payment-slips/{slip-type}/{paymentId}/cancellation-authorisations": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint extracts cancellation authorisation sub-resource(s)",
+        "operationId": "getPaymentSlipsCancellationAuthorisations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationIdsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint creates a cancellation authorisation sub-resource and start the authorisation process. Use it for payments that have already been approved and require cancellation approval to be deleted.",
+        "operationId": "postAddCancellationAuthorisationsForPaymentSlipsUsingPOST",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/tppNokRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/payment-slips/{slip-type}/{paymentId}/cancellation-authorisations/{authorisationId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint retrieves detailed information for a specific cancellation authorisation sub-resource",
+        "operationId": "getPaymentSlipAuthorisationUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "authorisationId",
+            "in": "path",
+            "description": "authorisationId received from payment creation endpoint",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/payment-slips/{slip-type}/{paymentId}": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint gets detailed information of specific payment",
+        "operationId": "getPaymentSlipInfoUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Please note that for <code>bulk-payments</code> the <code>BulkPaymentInitiationInfoResponse</code> response (that contains array of payment initiation requests) is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentInitiationInfoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint cancels payment initiation previously created",
+        "operationId": "cancelPaymentSlipUsingDELETE",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Authorization needed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentInitiationCancelResponse"
+                },
+                "example": {
+                  "transactionStatus": "ACSP",
+                  "_links": {
+                    "self": {
+                      "href": "/eidas/5.0/v1/payments/payment-slips/slip-71/e408a5d1-0f1b-3baa-8fd1-676cc5f015e0"
+                    },
+                    "status": {
+                      "href": "/eidas/5.0/v1/payments/payment-slips/slip-71/e408a5d1-0f1b-3baa-8fd1-676cc5f015e0/status"
+                    },
+                    "startAuthorisation": {
+                      "href": "/eidas/5.0/v1/payments/payment-slips/slip-71/e408a5d1-0f1b-3baa-8fd1-676cc5f015e0/cancellation-authorisations"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No content. Initiation deleted, no further actions needed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/payment-slips/{slip-type}/{paymentId}/status": {
+      "get": {
+        "tags": [
+          "Berlin Group Payment Initiation Service API (PIS)"
+        ],
+        "summary": "This endpoint gets status for specific payment",
+        "operationId": "getPaymentSlipStatusUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slipType"
+          },
+          {
+            "$ref": "#/components/parameters/paymentId"
+          },
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentInitiationStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. In cases like like for example the incorrect product, is used for a given id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/signing-baskets": {
+      "post": {
+        "tags": [
+          "Signing Baskets (SBS)"
+        ],
+        "summary": "Create a signing basket resource. Signing basket is only available for corporate customers.",
+        "description": "Create a signing basket resource for authorising several transactions with one SCA method.\nThe resource identifications of these transactions are contained in the  payload of this access method.\nPlease not that:\n  * paymentIds and consentIds parameteres ARE mutually exclusive\n  * consentIds parameter IS NOT SUPPORTED",
+        "operationId": "createSigningBasket",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "requestBody": {
+          "description": "Payload for establishing signing basket.",
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/SigningBasket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningBasketInitiationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "Signing Basket initiation payload"
+      }
+    },
+    "/signing-baskets/{basketId}": {
+      "get": {
+        "tags": [
+          "Signing Baskets (SBS)"
+        ],
+        "summary": "Returns the content of an signing basket object",
+        "description": "Returns the content of a signing basket object.",
+        "operationId": "getSigningBasket",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/basketId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningBasketResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Signing Baskets (SBS)"
+        ],
+        "summary": "Delete the signing basket",
+        "description": "Delete the signing basket structure as long as no (partial) authorisation has yet been applied.\nThe undlerying transactions are not affected by this deletion.\n\nRemark: The signing basket as such is not deletable after a first (partial) authorisation has been applied.\nNevertheless, single transactions might be cancelled on an individual basis on the XS2A interface.\n",
+        "operationId": "deleteSigningBasket",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/basketId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content. Inititation deleted, no further actions needed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/signing-baskets/{basketId}/status": {
+      "get": {
+        "tags": [
+          "Signing Baskets (SBS)"
+        ],
+        "summary": "Read the status of the signing basket",
+        "description": "Returns the status of a signing basket object.\n",
+        "operationId": "getSigningBasketStatus",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/basketId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SigningBasketStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/signing-baskets/{basketId}/authorisations": {
+      "post": {
+        "tags": [
+          "Signing Baskets (SBS)"
+        ],
+        "summary": "Start the authorisation process for a signing basket",
+        "description": "Create an authorisation sub-resource and start the authorisation process of a signing basket.\nThe message might in addition transmit authentication and authorisation related data.\n\nThis method is iterated n times for a n times SCA authorisation in a\ncorporate context, each creating an own authorisation sub-endpoint for\nthe corresponding PSU authorising the signing-baskets.\n\nThe ASPSP might make the usage of this access method unnecessary in case\nof only one SCA process needed, since the related authorisation resource\nmight be automatically created by the ASPSP after the submission of the\npayment data with the first POST signing basket call.\n\nThe start authorisation process is a process which is needed for creating a new authorisation\nor cancellation sub-resource.\n\nThis applies in the following scenarios:\n\n  * The ASPSP has indicated with a 'startAuthorisation' hyperlink in the preceding payment\n    initiation response that an explicit start of the authorisation process is needed by the TPP.\n    The 'startAuthorisation' hyperlink can transport more information about data which needs to be\n    uploaded by using the extended forms:\n    * 'startAuthorisationWithPsuIdentification',\n    * 'startAuthorisationWithPsuAuthentication'\n    * 'startAuthorisationWithEncryptedPsuAuthentication'\n    * 'startAuthorisationWithAuthenticationMethodSelection'\n  * The related payment initiation cannot yet be executed since a multilevel SCA is mandated.\n  * The ASPSP has indicated with a 'startAuthorisation' hyperlink in the preceding\n    payment cancellation response that an explicit start of the authorisation process is needed by the TPP.\n    The 'startAuthorisation' hyperlink can transport more information about data which needs to be uploaded\n    by using the extended forms as indicated above.\n  * The related payment cancellation request cannot be applied yet since a multilevel SCA is mandate for\n    executing the cancellation.\n  * The signing basket needs to be authorised yet.\n",
+        "operationId": "startSigningBasketAuthorisation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/tppRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/tppNokRedirectUri"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/tppForceAuth"
+          },
+          {
+            "$ref": "#/components/parameters/basketId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorisationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/signing-baskets/{basketId}/authorisations/{authorisationId}": {
+      "get": {
+        "tags": [
+          "Signing Baskets (SBS)"
+        ],
+        "summary": "Read the SCA status of the signing basket authorisation",
+        "description": "This method returns the SCA status of a signing basket's authorisation sub-resource.\n",
+        "operationId": "getSigningBasketScaStatus",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "$ref": "#/components/parameters/basketId"
+          },
+          {
+            "name": "authorisationId",
+            "in": "path",
+            "description": "Authorisation identifier as received from creating a new authorisation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect request input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Address": {
+        "type": "object",
+        "description": "Structured postal address. Pure unstructured addresses are sunset as of November 2026.\nPSD2 does not support hybrid addresses (a mix of structured fields and unstructured address lines).\nWhen an address is provided, both `country` and `townName` are required.\nThe address structure is identical across all payment types (domestic-credit-transfers, intraday-domestic-credit-transfers, instant-domestic-credit-transfers, sepa-credit-transfers and cross-border-credit-transfers).",
+        "properties": {
+          "department": {
+            "type": "string",
+            "maxLength": 70,
+            "description": "Department within the address. Optional.",
+            "example": "Finance"
+          },
+          "subDepartment": {
+            "type": "string",
+            "maxLength": 70,
+            "description": "Sub-department within the address. Optional.",
+            "example": "Accounts Payable"
+          },
+          "streetName": {
+            "type": "string",
+            "maxLength": 70,
+            "description": "Street name. Optional.",
+            "example": "Main Street"
+          },
+          "buildingNumber": {
+            "type": "string",
+            "maxLength": 16,
+            "description": "Building number. Optional.",
+            "example": "42B"
+          },
+          "buildingName": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "Building name. Optional.",
+            "example": "Sunrise Tower"
+          },
+          "floor": {
+            "type": "string",
+            "maxLength": 70,
+            "description": "Floor number. Optional.",
+            "example": "5th Floor"
+          },
+          "postBox": {
+            "type": "string",
+            "maxLength": 16,
+            "description": "Post box number. Optional.",
+            "example": "1234"
+          },
+          "room": {
+            "type": "string",
+            "maxLength": 70,
+            "description": "Room number. Optional.",
+            "example": "Room 501"
+          },
+          "postCode": {
+            "type": "string",
+            "maxLength": 16,
+            "description": "Post code. Optional.",
+            "example": "9000"
+          },
+          "townName": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "Town name. Conditionally mandatory — required when a structured address is used.",
+            "example": "Copenhagen"
+          },
+          "townLocationName": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "Town location name. Optional.",
+            "example": "City Center"
+          },
+          "districtName": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "District name. Optional.",
+            "example": "Nørrebro"
+          },
+          "countrySubDivision": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "State, province or region. Optional.",
+            "example": "Capital Region"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "[A-Z]{2}",
+            "description": "Country code ISO 3166-1 alpha-2. Conditionally mandatory — required when a structured address is used.",
+            "example": "DK"
+          }
+        },
+        "required": [
+          "country",
+          "townName"
+        ]
+      },
+      "Account": {
+        "title": "Account",
+        "type": "object",
+        "properties": {
+          "bban": {
+            "maxLength": 14,
+            "type": "string",
+            "description": "BBAN (Basic Bank Account Number) up to 14 digits forming the account number used to identify an account internationally\n Pattern: [0-9]{1,14}",
+            "example": "1234567890123"
+          },
+          "iban": {
+            "maxLength": 34,
+            "type": "string",
+            "description": "IBAN (International Bank Account Number) up to 34 alphanumeric characters consisting of a two letter country code, a two digit checksum, and a BBAN\n Pattern: [A-Z]{2}[0-9]{2}[A-Z0-9]{1-30}",
+            "example": "DK9520000123456789"
+          }
+        },
+        "description": "Account representation. Either iban or bban MUST be filled out\n* Note: domestic payment types and cross-border support both bban and iban fields, but sepa supports iban only."
+      },
+      "Amount": {
+        "title": "Amount",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The amount given with fractional digits, where fractions must be compliant to the currency definition.\nUp to 14 significant figures. Negative amounts are signed by minus.\nThe decimal separator is a dot.: -?[0-9]{1,14}(\\.[0-9]{1,3})?",
+            "example": 5864.85
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string",
+            "description": "The Currency code. This MUST be a valid ISO 4217 currency code. See the ASPSPs' documentation for details of supported currencies.",
+            "example": "DKK"
+          }
+        },
+        "description": "Monetary Amount, including currency code and value"
+      },
+      "Authorisation": {
+        "title": "Authorisation",
+        "type": "object",
+        "properties": {
+          "scaStatus": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PENDING",
+              "APPROVED"
+            ]
+          }
+        }
+      },
+      "Link": {
+        "title": "Link",
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "description": "URL pointing to a resource",
+            "example": "/v1/link/to/some/resource"
+          }
+        },
+        "description": "Link to a resource"
+      },
+      "PaymentInitiationLinks": {
+        "title": "Payment Initiation Links",
+        "description": "Contains links related to a payment initiation resource:\n  - self: Link to the payment initiation resource itself.\n  - status: Link to retrieve the current status of the payment.\n  - scaStatus: Link to check the Strong Customer Authentication (SCA) status for the payment.\n  - scaRedirect: Link for redirecting the Payment Service User (PSU) to the SCA authentication flow.",
+        "type": "object",
+        "properties": {
+          "self": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "scaStatus": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "scaRedirect": {
+            "$ref": "#/components/schemas/Link"
+          }
+        }
+      },
+      "Links": {
+        "title": "Links",
+        "type": "object",
+        "properties": {
+          "scaStatus": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "self": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Link"
+          }
+        },
+        "description": "Collection of links"
+      },
+      "RemittanceInformationStructured": {
+        "title": "RemittanceInformationStructured",
+        "type": "object",
+        "properties": {
+          "shortDescription": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Remittance information. Payment details. Supported for domestic transfer types only.",
+            "example": "Some custom text."
+          },
+          "longDescription": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Previously remittance information unstructured. For foreign payments acts as additional information for the recipient.\nMaximum 140 characters for all payment types.",
+            "example": "Some custom text."
+          },
+          "debtorPostingEntryDescription": {
+            "maxLength": 31,
+            "type": "string",
+            "description": "Text on own account statement. A short text to appear on the Debtors account statement. Field not supported for internal currency transfers. For SEPA transfers limited to 16 characters max.",
+            "example": "Some custom text."
+          },
+          "creditorPostingEntryDescription": {
+            "maxLength": 31,
+            "type": "string",
+            "description": "Text on recipient's account statement. A short text to appear on the Creditors account statement. Supported for domestic-credit-transfers and intraday-domestic-credit-transfers.",
+            "example": "Some custom text."
+          },
+          "creditorReference": {
+            "maxLength": 25,
+            "type": "string",
+            "description": "Creditor reference following ISO 11649 standard. Supported for domestic transfer types only. Whenever used, the fields: creditorPostingEntryDescription, shortDescription, longDescription, creditorsIdentificationOfDebtor are not applicable, and disabled.",
+            "example": "RF02263934794592963765323"
+          },
+          "creditorsIdentificationOfDebtor": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Text to appear on creditor (recipient) transaction which allows to identify the debtor. Supported for domestic transfer types only.",
+            "example": "Auction nr 123123123."
+          }
+        },
+        "description": "Additional information submitted together with transaction order."
+      },
+      "AuthorisationResponseLinks": {
+        "title": "SCA redirect authorisation link",
+        "type": "object",
+        "properties": {
+          "scaRedirect": {
+            "$ref": "#/components/schemas/Link"
+          }
+        },
+        "description": "SCA redirect link provided with authorisation object"
+      },
+      "AuthorisationResponse": {
+        "title": "Authorisation response",
+        "description": "Authorisation object (with id and SCA redirect link provided) created response",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Authorisation"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "authorisationId": {
+                "type": "string",
+                "example": "e73c4feb-801a-4e6d-a836-ec7bfe78aa18"
+              },
+              "_links": {
+                "$ref": "#/components/schemas/AuthorisationResponseLinks"
+              }
+            }
+          }
+        ]
+      },
+      "AuthorisationIdsResponse": {
+        "title": "Authorisations sub-resource response",
+        "type": "object",
+        "properties": {
+          "authorisationIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "e73c4feb-801a-4e6d-a836-ec7bfe78aa18"
+            }
+          }
+        },
+        "description": "Authorisation object(s) (list of ids provided) response"
+      },
+      "PaymentInitiation": {
+        "title": "PaymentInitiation",
+        "type": "object",
+        "required": [
+          "creditorName"
+        ],
+        "properties": {
+          "chargeBearer": {
+            "type": "string",
+            "description": "Supported only by <code>cross-border-credit-transfers</code>, <code>internal-currency-transfers</code> and <code>sepa-credit-transfers</code>. ChargeBearerType1Code from ISO20022 defines who should be charged for the transaction.\n* For <code>sepa-credit-transfers</code> (sepa-credit-transfers) only SLEV is allowed. Java will set it automatically if not provided.\n* For <code>cross-border-credit-transfers</code> (cross-border-credit-transfers) SHAR, DEBT and CRED are allowed. If a creditor is in EU, then only SHAR is allowed.\n* For <code>internal-currency-transfers</code> only DEBT or CRED is supported.\n* DEBT: All transaction charges are to be borne by the debtor.\n* CRED: All transaction charges are to be borne by the creditor.\n* SHAR: In a credit transfer context, means that transaction charges on the sender side are to be borne by the debtor, transaction charges on the\nreceiver side are to be borne by the creditor. In a direct debit context, means that transaction charges on the sender side are to be borne by the creditor, transaction charges on the receiver side are to be borne by the debtor.\n* SLEV: Charges are to be applied following the rules agreed in the service level and/or scheme.",
+            "example": "DEBT",
+            "enum": [
+              "DEBT",
+              "CRED",
+              "SHAR",
+              "SLEV"
+            ]
+          },
+          "creditorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "creditorAgent": {
+            "type": "string",
+            "description": "BICFI identifier of the creditor's financial institution.\nThis field is optional. If the creditorAccount uses an IBAN, the BICFI can be omitted and will be derived from the IBAN.\nIf the creditorAccount uses a BBAN, a valid BICFI must be provided. The BICFI must match the following pattern:: [A-Z]{6,6}[A-Z2-9][A-NP-Z0-9]([A-Z0-9]{3,3}){0,1}",
+            "example": "DSLRLQEAFB8"
+          },
+          "creditorName": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the payment recipient. Required for all payment products.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers.",
+            "example": "Scrooge McDuck"
+          },
+          "creditorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "debtorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "debtorName": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the sender.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers."
+          },
+          "debtorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "ultimateDebtor": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the ultimate sender. Must be present for instant-domestic-credit-transfers if ultimateDebtorAddress has been provided.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers."
+          },
+          "ultimateDebtorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "endToEndIdentification": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Unique end to end identity"
+          },
+          "instructedAmount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "purposeCode": {
+            "maxLength": 4,
+            "minLength": 4,
+            "type": "string",
+            "description": "ISO 20022 ExternalPurpose1Code explaining the purpose of the transaction.\n* instant-domestic-credit-transfer supports only CASH, DEBT, RENT, IVPT, SUBS, INSM, PENS, SALA, TAXR, BECH. If you don't provide any, then CASH will be used by default.",
+            "example": "CASH"
+          },
+          "remittanceInformationStructured": {
+            "$ref": "#/components/schemas/RemittanceInformationStructured"
+          },
+          "requestedExecutionDate": {
+            "type": "string",
+            "description": "Date the payment is requested to be executed on.\n* Please NOTE! that <code>requestedExecutionDate</code> field is mandatory for <code>domestic-credit-transfers</code>, and NOT SUPPORTED for <code>instant-domestic-credit-transfers</code>.",
+            "example": "2019-10-01T00:00:00.000Z"
+          },
+          "ultimateCreditor": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "Name of the ultimate recipient.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers.",
+            "example": "Scrooge McDuck"
+          },
+          "ultimateCreditorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "currencyAccount": {
+            "type": "string",
+            "description": "Supported only by <code>internal-currency-transfers</code>. Transaction currency has to be currency of one of used accounts. ChargeBearerType1Code from ISO20022 defines currency of which of accounts should be used.\n NOTE! that <code>chargeBearer</code> field is mandatory for <code>internal-currency-transfers</code> and ONLY SUPPORTS DEBT or CRED in this scenario.",
+            "example": "DEBT",
+            "enum": [
+              "DEBT",
+              "CRED"
+            ]
+          },
+          "additionalDetails": {
+            "maxLength": 70,
+            "type": "string",
+            "description": "Supported only by <code>internal-currency-transfers</code>. Additional details line.",
+            "example": "Optional additional details"
+          },
+          "messageToBank": {
+            "maxLength": 70,
+            "type": "string",
+            "description": "Supported only by <code>internal-currency-transfers</code>. Message to bank.",
+            "example": "Optional message to bank"
+          }
+        },
+        "description": "Payment Initiation model is shared by all the types of payments supported. However, please note that not every field is in every context. Moreover the validations does differ from product to product.\n* For <code>sepa-credit-transfers</code> both <code>debtorAccount</code>, and <code>creditorAccount</code> numbers must be provided in IBAN format.\n* For <code>cross-border-credit-transfers</code> payments <code>creditorAccount</code> must be given as a valid BICFI value, and <code>debtorAccount</code> number needs to be IBAN.\n* In <code>instant-domestic-credit-transfers</code> the <code>requestedExecutionDate</code> must not be used.\n* Please NOTE! that <code>requestedExecutionDate</code> field is mandatory for <code>domestic-credit-transfers</code>, and NOT SUPPORTED for <code>instant-domestic-credit-transfers</code>."
+      },
+      "PeriodicPaymentInitiation": {
+        "title": "PeriodicPaymentInitiation",
+        "type": "object",
+        "required": [
+          "creditorName"
+        ],
+        "properties": {
+          "creditorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "creditorAgent": {
+            "type": "string",
+            "description": "BICFI Identifier. Required for <code>sepa-credit-transfers</code> and <code>cross-border-credit-transfers</code>.\nPattern: [A-Z]{6,6}[A-Z2-9][A-NP-Z0-9]([A-Z0-9]{3,3}){0,1}",
+            "example": "DSLRLQEAFB8"
+          },
+          "creditorName": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the payment recipient. Required.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers.",
+            "example": "Scrooge McDuck"
+          },
+          "creditorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "debtorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "debtorName": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the sender.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers."
+          },
+          "debtorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "ultimateDebtor": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the ultimate sender.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers."
+          },
+          "ultimateDebtorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "endToEndIdentification": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Unique end to end identity"
+          },
+          "instructedAmount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "purposeCode": {
+            "maxLength": 4,
+            "minLength": 4,
+            "type": "string",
+            "description": "ISO 20022 ExternalPurpose1Code explaining the purpose of the transaction",
+            "example": "SALA"
+          },
+          "remittanceInformationStructured": {
+            "$ref": "#/components/schemas/RemittanceInformationStructured"
+          },
+          "requestedExecutionDate": {
+            "type": "string",
+            "description": "NOT SUPPORTED! use startDate with dayOfExecution for periodic payments",
+            "example": "2019-10-01T00:00:00.000Z"
+          },
+          "ultimateCreditor": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the ultimate recipient.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers.",
+            "example": "Scrooge McDuck"
+          },
+          "ultimateCreditorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Date the payment period starts",
+            "example": "2021-10-01T00:00:00.000Z"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Date the payment period ends",
+            "example": "2021-10-01T00:00:00.000Z"
+          },
+          "dayOfExecution": {
+            "maxLength": 2,
+            "type": "string",
+            "description": "Day of a month the transfer should be normally executed. Value from range [0,31]",
+            "example": "14"
+          },
+          "frequency": {
+            "type": "string",
+            "description": "Execution period, values Daily and EveryTwoMonths are currently not supported.",
+            "example": "Monthly",
+            "enum": [
+              "Daily",
+              "Weekly",
+              "EveryTwoWeeks",
+              "Monthly",
+              "EveryTwoMonths",
+              "Quarterly",
+              "SemiAnnual",
+              "Annual"
+            ]
+          },
+          "executionRule": {
+            "type": "string",
+            "description": "Rule for execution when payment date falls on a weekend, or bank holiday. Currently not supported, as BEC comes with a custom way of handling that date.",
+            "example": "following",
+            "enum": [
+              "following",
+              "preceding"
+            ]
+          }
+        },
+        "description": "Periodic Payment Initiation model provides the possibility to submit a recurring payment initiation where the starting\ndate, frequency and conditionally an end date is provided. Only <code>domestic-credit-transfers</code> are supported by the periodic payment functionality."
+      },
+      "BulkPaymentInitiation": {
+        "title": "BulkPaymentInitiation",
+        "type": "object",
+        "properties": {
+          "batchBookingPreferred": {
+            "type": "boolean",
+            "description": "If this element equals 'true', the PSU prefers only one booking entry.\nIf this element equals 'false', the PSU prefers individual booking of all contained individual transactions.\nThe ASPSP will follow this preference according to contracts agreed on with the PSU.",
+            "example": false
+          },
+          "debtorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "requestedExecutionDate": {
+            "type": "string",
+            "description": "Date the payment is requested to be executed on.\n* Please NOTE! that <code>requestedExecutionDate</code> field is mandatory for <code>domestic-credit-transfers</code>, and NOT SUPPORTED for <code>instant-domestic-credit-transfers</code>.",
+            "example": "2019-10-01T00:00:00.000Z"
+          },
+          "payments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentInitiation"
+            }
+          }
+        },
+        "description": "Bulk Payment Initiation model provides property <code>payments</code> that allows passing non-empty array of payment initiations for the payments supported."
+      },
+      "BulkPaymentInitiationInfoResponse": {
+        "title": "BulkPaymentInitiationInfoResponse",
+        "type": "object",
+        "properties": {
+          "batchBookingPreferred": {
+            "type": "boolean",
+            "description": "If this element equals 'true', the PSU prefers only one booking entry.\nIf this element equals 'false', the PSU prefers individual booking of all contained individual transactions.\nThe ASPSP will follow this preference according to contracts agreed on with the PSU.",
+            "example": false
+          },
+          "debtorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "requestedExecutionDate": {
+            "type": "string",
+            "description": "Date the payment is requested to be executed on.",
+            "example": "2019-10-01T00:00:00.000Z"
+          },
+          "transactionStatus": {
+            "type": "string",
+            "description": "Status of the transaction\n* ACCP: AcceptedCustomerProfile\n* ACSC: AcceptedSettlementCompleted\n* ACSP: AcceptedSettlementInProcess\n* ACTC: AcceptedTechnicalValidation\n* ACWC: AcceptedWithChange\n* ACWP: AcceptedWithoutPosting\n* RCVD: Received\n* PDNG: Pending\n* RJCT: Rejected\n* CANC: Cancelled\n* PATC: PartiallyAcceptedTechnical",
+            "example": "ACSC",
+            "enum": [
+              "ACCP",
+              "ACSC",
+              "ACSP",
+              "ACTC",
+              "ACWC",
+              "ACWP",
+              "RCVD",
+              "PDNG",
+              "RJCT",
+              "CANC",
+              "PATC"
+            ]
+          },
+          "payments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentInitiationInfoResponse"
+            }
+          }
+        },
+        "description": "Bulk Payment Initiation response returns <code>payments</code> array of payment initiations."
+      },
+      "PaymentInitiationInfoResponse": {
+        "title": "PaymentInitiationInfoResponse",
+        "type": "object",
+        "properties": {
+          "chargeBearer": {
+            "type": "string",
+            "description": "Supported only by <code>cross-border-credit-transfers</code>, <code>internal-currency-transfers</code> and <code>sepa-credit-transfers</code>. ChargeBearerType1Code from ISO20022 defines who should be charged for the transaction.\n* For <code>sepa-credit-transfers</code> (sepa-credit-transfers) only SLEV is allowed. Java will set it automatically if not provided.\n* For <code>cross-border-credit-transfers</code> (cross-border-credit-transfers) SHAR, DEBT and CRED are allowed.\n* For <code>internal-currency-transfers</code> only DEBT or CRED is supported.\n* DEBT: All transaction charges are to be borne by the debtor.\n* CRED: All transaction charges are to be borne by the creditor.\n* SHAR: In a credit transfer context, means that transaction charges on the sender side are to be borne by the debtor, transaction charges on the\nreceiver side are to be borne by the creditor. In a direct debit context, means that transaction charges on the sender side are to be borne by the creditor, transaction charges on the receiver side are to be borne by the debtor.\n* SLEV: Charges are to be applied following the rules agreed in the service level and/or scheme.",
+            "example": "DEBT",
+            "enum": [
+              "DEBT",
+              "CRED",
+              "SHAR",
+              "SLEV"
+            ]
+          },
+          "creditorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "creditorAgent": {
+            "type": "string",
+            "description": "BICFI Identifier. Required for <code>sepa-credit-transfers</code> and <code>cross-border-credit-transfers</code>.\nPattern: [A-Z]{6,6}[A-Z2-9][A-NP-Z0-9]([A-Z0-9]{3,3}){0,1}",
+            "example": "DSLRLQEAFB8"
+          },
+          "creditorName": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the payment recipient.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers.",
+            "example": "Scrooge McDuck"
+          },
+          "creditorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "debtorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "debtorName": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the sender.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers."
+          },
+          "debtorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "ultimateDebtor": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the ultimate sender.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers."
+          },
+          "ultimateDebtorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "endToEndIdentification": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Unique end to end identity"
+          },
+          "instructedAmount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "purposeCode": {
+            "maxLength": 4,
+            "minLength": 4,
+            "type": "string",
+            "description": "ISO 20022 ExternalPurpose1Code explaining the purpose of the transaction",
+            "example": "SALA"
+          },
+          "remittanceInformationStructured": {
+            "$ref": "#/components/schemas/RemittanceInformationStructured"
+          },
+          "requestedExecutionDate": {
+            "type": "string",
+            "description": "Date the payment is to be executed on",
+            "example": "2019-10-01T00:00:00.000Z"
+          },
+          "transactionStatus": {
+            "type": "string",
+            "description": "Status of the transaction\n* ACCP: AcceptedCustomerProfile\n* ACSC: AcceptedSettlementCompleted\n* ACSP: AcceptedSettlementInProcess\n* ACTC: AcceptedTechnicalValidation\n* ACWC: AcceptedWithChange\n* ACWP: AcceptedWithoutPosting\n* RCVD: Received\n* PDNG: Pending\n* RJCT: Rejected\n* CANC: Cancelled\n* PATC: PartiallyAcceptedTechnical",
+            "example": "ACSC",
+            "enum": [
+              "ACCP",
+              "ACSC",
+              "ACSP",
+              "ACTC",
+              "ACWC",
+              "ACWP",
+              "RCVD",
+              "PDNG",
+              "RJCT",
+              "CANC",
+              "PATC"
+            ]
+          },
+          "ultimateCreditor": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the ultimate recipient.\n* Maximum 70 characters for sepa-credit-transfers and instant-domestic-credit-transfers.\n* Maximum 140 characters for domestic-credit-transfers, intraday-domestic-credit-transfers and cross-border-credit-transfers.",
+            "example": "Scrooge McDuck"
+          },
+          "ultimateCreditorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Available for periodic payments only! Date the payment period starts",
+            "example": "2021-10-01T00:00:00.000Z"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Available for periodic payments only! Date the payment period ends",
+            "example": "2021-10-01T00:00:00.000Z"
+          },
+          "dayOfExecution": {
+            "maxLength": 2,
+            "type": "string",
+            "description": "Available for periodic payments only! Day of a month the transfer should be normally executed. Value from range [0,31]",
+            "example": "14"
+          },
+          "frequency": {
+            "type": "string",
+            "description": "Available for periodic payments only! Execution period, values Daily and EveryTwoMonths are currently not supported.",
+            "example": "Monthly",
+            "enum": [
+              "Daily",
+              "Weekly",
+              "EveryTwoWeeks",
+              "Monthly",
+              "EveryTwoMonths",
+              "Quarterly",
+              "SemiAnnual",
+              "Annual"
+            ]
+          },
+          "executionRule": {
+            "type": "string",
+            "description": "Available for periodic payments only! Rule for execution when payment date falls on a weekend, or bank holiday. Currently not supported, as BEC comes with a custom way of handling that date.",
+            "example": "following",
+            "enum": [
+              "following",
+              "preceding"
+            ]
+          },
+          "additionalDetails": {
+            "maxLength": 70,
+            "type": "string",
+            "description": "Supported only by <code>internal-currency-transfers</code>. Additional details line.",
+            "example": "Optional additional details"
+          },
+          "messageToBank": {
+            "maxLength": 70,
+            "type": "string",
+            "description": "Supported only by <code>internal-currency-transfers</code>. Message to bank.",
+            "example": "Optional message to bank"
+          }
+        },
+        "description": "Payment Initiation Information Response"
+      },
+      "PaymentInitiationResponse": {
+        "title": "PaymentInitiationResponse",
+        "type": "object",
+        "properties": {
+          "_links": {
+            "$ref": "#/components/schemas/PaymentInitiationLinks"
+          },
+          "paymentId": {
+            "type": "string",
+            "description": "paymentId from a call to payment initiation request",
+            "example": "48659f7a-2ded-11e9-b210-d663bd873d93"
+          },
+          "transactionStatus": {
+            "type": "string",
+            "description": "Status of the transaction\n* ACCP: AcceptedCustomerProfile\n* ACSC: AcceptedSettlementCompleted\n* ACSP: AcceptedSettlementInProcess\n* ACTC: AcceptedTechnicalValidation\n* ACWC: AcceptedWithChange\n* ACWP: AcceptedWithoutPosting\n* RCVD: Received\n* PDNG: Pending\n* RJCT: Rejected\n* CANC: Cancelled\n* PATC: PartiallyAcceptedTechnical",
+            "example": "RCVD",
+            "enum": [
+              "ACCP",
+              "ACSC",
+              "ACSP",
+              "ACTC",
+              "ACWC",
+              "ACWP",
+              "RCVD",
+              "PDNG",
+              "RJCT",
+              "CANC",
+              "PATC"
+            ]
+          }
+        },
+        "description": "Response to a payment initiation request"
+      },
+      "PaymentInitiationCancelResponse": {
+        "title": "PaymentInitiationCancelResponse",
+        "description": "Response to a payment cancellation request. The `_links` object contains:\n  - self: Link to the payment cancellation resource itself.\n  - status: Link to retrieve the current status of the payment.\n  - startAuthorisation: Link to start the authorisation process for cancellation.",
+        "type": "object",
+        "properties": {
+          "_links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "$ref": "#/components/schemas/Link"
+              },
+              "status": {
+                "$ref": "#/components/schemas/Link"
+              },
+              "startAuthorisation": {
+                "$ref": "#/components/schemas/Link"
+              }
+            }
+          },
+          "transactionStatus": {
+            "type": "string",
+            "description": "Status of the transaction\n* ACCP: AcceptedCustomerProfile\n* ACSC: AcceptedSettlementCompleted\n* ACSP: AcceptedSettlementInProcess\n* ACTC: AcceptedTechnicalValidation\n* ACWC: AcceptedWithChange\n* ACWP: AcceptedWithoutPosting\n* RCVD: Received\n* PDNG: Pending\n* RJCT: Rejected\n* CANC: Cancelled\n* PATC: PartiallyAcceptedTechnical",
+            "example": "RCVD",
+            "enum": [
+              "ACCP",
+              "ACSC",
+              "ACSP",
+              "ACTC",
+              "ACWC",
+              "ACWP",
+              "RCVD",
+              "PDNG",
+              "RJCT",
+              "CANC",
+              "PATC"
+            ]
+          }
+        }
+      },
+      "PaymentInitiationStatusResponse": {
+        "title": "PaymentInitiationStatusResponse",
+        "type": "object",
+        "properties": {
+          "transactionStatus": {
+            "type": "string",
+            "description": "Status of the transaction\n* ACCP: AcceptedCustomerProfile\n* ACSC: AcceptedSettlementCompleted\n* ACSP: AcceptedSettlementInProcess\n* ACTC: AcceptedTechnicalValidation\n* ACWC: AcceptedWithChange\n* ACWP: AcceptedWithoutPosting\n* RCVD: Received\n* PDNG: Pending\n* RJCT: Rejected\n* CANC: Cancelled\n* PATC: PartiallyAcceptedTechnical",
+            "example": "RJCT",
+            "enum": [
+              "ACCP",
+              "ACSC",
+              "ACSP",
+              "ACTC",
+              "ACWC",
+              "ACWP",
+              "RCVD",
+              "PDNG",
+              "RJCT",
+              "CANC",
+              "PATC"
+            ]
+          },
+          "psuMessage": {
+            "maxLength": 300,
+            "type": "string",
+            "description": "Optional error description. The field is visible only in case of an error. The psuMessage parameter often contains valuable error information in case an error happens in the phase of PSU authorizing a payment or something if went wrong in the payment initiation phase.",
+            "example": "Optional error description"
+          }
+        },
+        "description": "Response to a payment initiation status request"
+      },
+      "PaymentSlipInitiation": {
+        "title": "PaymentInitiationSlip",
+        "type": "object",
+        "properties": {
+          "instructedAmount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "debtorAccount": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "debtorName": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the sender."
+          },
+          "debtorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "ultimateDebtor": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the ultimate sender."
+          },
+          "ultimateDebtorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "creditorName": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the payment recipient.",
+            "example": "Scrooge McDuck"
+          },
+          "creditorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "ultimateCreditor": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Name of the ultimate recipient.",
+            "example": "Scrooge McDuck"
+          },
+          "ultimateCreditorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "requestedExecutionDate": {
+            "type": "string",
+            "description": "Date the payment is requested to be executed on.\n* If none - as soon as possible.",
+            "example": "2019-10-01T00:00:00.000Z"
+          },
+          "endToEndIdentification": {
+            "maxLength": 20,
+            "type": "string",
+            "description": "Unique end to end identity"
+          },
+          "debtorId": {
+            "maxLength": 19,
+            "minLength": 9,
+            "type": "string",
+            "description": "Debtor identifier",
+            "example": "123456789123456780"
+          },
+          "creditorId": {
+            "maxLength": 8,
+            "type": "string",
+            "description": "GIRO or FI-creditor number",
+            "example": "12345678"
+          },
+          "paymentInformation": {
+            "maxLength": 140,
+            "type": "string",
+            "description": "Announcement regarding payment. Mandatory for slips 01, 73. Supported for 75. Not supported for 04, 15, 71.",
+            "example": "You got your money!"
+          },
+          "remittanceInformationStructured": {
+            "$ref": "#/components/schemas/RemittanceInformationStructured"
+          }
+        },
+        "description": "Payment Slip Initiation model is shared by both GIRO and FIK payments. However, please note that not every field is valid in every context. Moreover the validations does differ from product to product."
+      },
+      "SigningBasket": {
+        "type": "object",
+        "properties": {
+          "paymentIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Payment identifiers from a calls to payment initiation request",
+              "example": "48659f7a-2ded-11e9-b210-d663bd873d93"
+            }
+          },
+          "consentIds": {
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Identifiers of the corresponding consent objects as returned by an account information consent request.",
+              "example": "15b708e5-531f-36f2-bea5-647c5dddec8e"
+            }
+          }
+        },
+        "example": {
+          "paymentIds": [
+            "316cc3e6-4abe-3151-a384-a60ef90cc0d8",
+            "e9ac7162-2051-3de9-adda-beed1e6b6e36"
+          ]
+        }
+      },
+      "SigningBasketInitiationResponse": {
+        "type": "object",
+        "properties": {
+          "basketId": {
+            "type": "string",
+            "example": "f5b23695-980a-4aa8-a093-b3a63c072679"
+          },
+          "transactionStatus": {
+            "type": "string",
+            "description": "Status of the transaction\n* ACCP: AcceptedCustomerProfile\n* ACSC: AcceptedSettlementCompleted\n* ACSP: AcceptedSettlementInProcess\n* ACTC: AcceptedTechnicalValidation\n* ACWC: AcceptedWithChange\n* ACWP: AcceptedWithoutPosting\n* RCVD: Received\n* PDNG: Pending\n* RJCT: Rejected\n* CANC: Cancelled\n* PATC: PartiallyAcceptedTechnical",
+            "example": "RCVD",
+            "enum": [
+              "ACCP",
+              "ACSC",
+              "ACSP",
+              "ACTC",
+              "ACWC",
+              "ACWP",
+              "RCVD",
+              "PDNG",
+              "RJCT",
+              "CANC",
+              "PATC"
+            ]
+          },
+          "_links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "$ref": "#/components/schemas/Link"
+              },
+              "status": {
+                "$ref": "#/components/schemas/Link"
+              },
+              "startAuthorisation": {
+                "$ref": "#/components/schemas/Link"
+              }
+            }
+          }
+        }
+      },
+      "SigningBasketResponse": {
+        "type": "object",
+        "properties": {
+          "basketId": {
+            "type": "string",
+            "example": "f5b23695-980a-4aa8-a093-b3a63c072679"
+          },
+          "transactionStatus": {
+            "type": "string",
+            "description": "Status of the transaction\n* ACCP: AcceptedCustomerProfile\n* ACSC: AcceptedSettlementCompleted\n* ACSP: AcceptedSettlementInProcess\n* ACTC: AcceptedTechnicalValidation\n* ACWC: AcceptedWithChange\n* ACWP: AcceptedWithoutPosting\n* RCVD: Received\n* PDNG: Pending\n* RJCT: Rejected\n* CANC: Cancelled\n* PATC: PartiallyAcceptedTechnical",
+            "example": "RCVD",
+            "enum": [
+              "ACCP",
+              "ACSC",
+              "ACSP",
+              "ACTC",
+              "ACWC",
+              "ACWP",
+              "RCVD",
+              "PDNG",
+              "RJCT",
+              "CANC",
+              "PATC"
+            ]
+          },
+          "payments": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "paymentId from a call to payment initiation request",
+              "example": "48659f7a-2ded-11e9-b210-d663bd873d93"
+            }
+          },
+          "_links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "$ref": "#/components/schemas/Link"
+              },
+              "status": {
+                "$ref": "#/components/schemas/Link"
+              },
+              "startAuthorisation": {
+                "$ref": "#/components/schemas/Link"
+              }
+            }
+          }
+        }
+      },
+      "SigningBasketStatusResponse": {
+        "title": "SigningBasketStatusResponse",
+        "type": "object",
+        "properties": {
+          "transactionStatus": {
+            "type": "string",
+            "description": "Status of the transaction\n* ACCP: AcceptedCustomerProfile\n* ACSC: AcceptedSettlementCompleted\n* ACSP: AcceptedSettlementInProcess\n* ACTC: AcceptedTechnicalValidation\n* ACWC: AcceptedWithChange\n* ACWP: AcceptedWithoutPosting\n* RCVD: Received\n* PDNG: Pending\n* RJCT: Rejected\n* CANC: Cancelled\n* PATC: PartiallyAcceptedTechnical",
+            "example": "RJCT",
+            "enum": [
+              "ACCP",
+              "ACSC",
+              "ACSP",
+              "ACTC",
+              "ACWC",
+              "ACWP",
+              "RCVD",
+              "PDNG",
+              "RJCT",
+              "CANC",
+              "PATC"
+            ]
+          }
+        },
+        "description": "Response to a signing basket  status request"
+      },
+      "TppMessage": {
+        "title": "TppMessage",
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Error category",
+            "example": "ERROR"
+          },
+          "code": {
+            "type": "string",
+            "description": "Message code to explain the nature of the underlying error.",
+            "example": "PAYMENT_FAILED"
+          },
+          "text": {
+            "type": "string",
+            "description": "Detailed message description",
+            "example": "Invalid currency"
+          }
+        },
+        "description": "TPP Message Information"
+      },
+      "TppMessages": {
+        "title": "TppMessages",
+        "type": "object",
+        "properties": {
+          "tppMessages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TppMessage"
+            }
+          }
+        },
+        "description": "Messages to the TPP on operational issues."
+      }
+    },
+    "parameters": {
+      "tppExplicitAuthorisationPreferred": {
+        "name": "TPP-Explicit-Authorisation-Preferred",
+        "in": "header",
+        "description": "If set to 'true', then POST /authorisation must be called additionally to start the authorisation process",
+        "required": false,
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "slipType": {
+        "name": "slip-type",
+        "in": "path",
+        "description": "GIRO or FI card type",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "slip-01",
+            "slip-04",
+            "slip-15",
+            "slip-71",
+            "slip-73",
+            "slip-75"
+          ]
+        }
+      },
+      "tppSignatureCertificate": {
+        "name": "TPP-Signature-Certificate",
+        "in": "header",
+        "description": "The TPP certificate used for signing the request, in base64 encoding.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "MIIEzTCCA7WgAwIBAgIUXiB4 ... DRjdbTI5YebVRci1/mFjbtmHl+SpV8gr91X9un"
+        }
+      },
+      "signature": {
+        "name": "Signature",
+        "in": "header",
+        "description": "Signature as described under [Description of security flow](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows)",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "keyId=\\\"SN=1213456789,CA=CN=PSD2 Test,OU=IT,O=BEC,C=DK\\\",algorithm=\\\"rsa-sha256\\\",headers=\\\"digest x-request-id\\\",signature=\\\"38dlkjDLFJkdjf....\\\""
+        }
+      },
+      "digest": {
+        "name": "Digest",
+        "in": "header",
+        "description": "Digest of the request body created using either SHA-256 or SHA-512 as described under [Description of security flow](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows)",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "SHA-256=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
+        }
+      },
+      "basketId": {
+        "name": "basketId",
+        "in": "path",
+        "description": "Signing basket identifier as received from create signing basket resource.",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "paymentId": {
+        "name": "paymentId",
+        "in": "path",
+        "description": "paymentId received from payment creation endpoint",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "paymentService": {
+        "name": "paymentService",
+        "in": "path",
+        "description": "Type of a payment service used",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "payments",
+            "periodic-payments",
+            "bulk-payments"
+          ]
+        }
+      },
+      "paymentProduct": {
+        "name": "paymentProduct",
+        "in": "path",
+        "description": "paymentProduct Note: for periodic-payments service currently only domestic-credit-transfers are supported",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "domestic-credit-transfers",
+            "instant-domestic-credit-transfers",
+            "intraday-domestic-credit-transfers",
+            "sepa-credit-transfers",
+            "cross-border-credit-transfers",
+            "internal-currency-transfers"
+          ]
+        }
+      },
+      "xRequestId": {
+        "name": "X-Request-ID",
+        "in": "header",
+        "description": "ID of the request (in UUID format), unique to the call (generated by the initiating party, who must ensure uniqueness).\n",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "tppRedirectUri": {
+        "name": "TPP-Redirect-URI",
+        "in": "header",
+        "description": "URI to which the PSU is redirected after SCA.\n",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "tppNokRedirectUri": {
+        "name": "TPP-Nok-Redirect-URI",
+        "in": "header",
+        "description": "URI to which the PSU is redirected in case of a negative result of the SCA.\n",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "tppForceAuth": {
+        "name": "TPP-Force-Auth",
+        "in": "header",
+        "description": "For TPPs to force the PSU authentication to use the web-based authentication. This can be done by setting the header value to \"force-web\". This will deactivate the app-switch based PSU authentication flow.\n",
+        "schema": {
+          "type": "string",
+          "default": "force-web"
+        }
+      }
+    }
+  },
+  "x-ibm-configuration": {
+    "testable": false,
+    "enforced": true,
+    "phase": "realized",
+    "cors": {
+      "enabled": true
+    }
+  },
+  "x-original-swagger-version": "2.0",
+  "x-ibm-endpoints": [
+    {
+      "url": "https://psd2apireplace_bank_number.prod.bec.dk/eidas/5.0/v1",
+      "description": "production"
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+components:
+  schemas:
+    AccountDetails:
+      description: Detailed account information
+      properties:
+        account_name:
+          description: Account name
+          type: string
+        account_numbers:
+          description: Account numbers
+          items:
+            $ref: '#/components/schemas/AccountNumber'
+          type: array
+        account_type:
+          description: Account type
+          enum:
+          - Current
+          example: Current
+          type: string
+        country:
+          description: Country code where the account is held according to ISO ALPHA-2
+          enum:
+          - FI
+          - SE
+          - DK
+          - 'NO'
+          type: string
+        currency:
+          description: Currency code according to ISO 4217
+          type: string
+      required:
+      - account_name
+      - account_numbers
+      - account_type
+      - country
+      - currency
+      type: object
+    AccountList:
+      description: List of accounts
+      properties:
+        accounts:
+          description: List of accounts
+          items:
+            $ref: '#/components/schemas/AccountDetails'
+          type: array
+      type: object
+    AccountListResponse:
+      description: Account list response
+      properties:
+        group_header:
+          $ref: '#/components/schemas/ResponseHeader'
+        response:
+          $ref: '#/components/schemas/AccountList'
+      type: object
+    AccountNumber:
+      description: Account number
+      properties:
+        _type:
+          description: Type of account number
+          enum:
+          - IBAN
+          - BBAN_NO
+          - BBAN_SE
+          - BBAN_DK
+          type: string
+        value:
+          description: Actual account number
+          example: FI1350001520000081
+          type: string
+      required:
+      - _type
+      - value
+      type: object
+    ErrorPayload:
+      description: Error response body
+      properties:
+        failures:
+          description: More details on the occurred error
+          items:
+            $ref: '#/components/schemas/Failure'
+          type: array
+        request:
+          $ref: '#/components/schemas/RequestEcho'
+      type: object
+    ErrorResponse:
+      description: Error response
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorPayload'
+        group_header:
+          $ref: '#/components/schemas/ResponseHeader'
+      type: object
+    Failure:
+      description: Validation error
+      properties:
+        code:
+          description: Failure code
+          type: string
+        description:
+          description: Failure description
+          type: string
+        path:
+          description: JSON path of the failing element if applicable
+          type: string
+        type:
+          description: Type of the validation error, e.g. NotNull
+          type: string
+      type: object
+    Pagination:
+      description: Details of paginated response
+      properties:
+        continuation_key:
+          description: Resource listing may return a continuationKey if there's more
+            results available. Request may be retried with the continuationKey, but
+            otherwise same parameters, in order to get more results.
+          type: string
+      type: object
+    RequestEcho:
+      description: Original request information
+      properties:
+        url:
+          description: Original request url
+          type: string
+      type: object
+    ResponseHeader:
+      description: External response header
+      properties:
+        creation_date_time:
+          description: Response creation time
+          format: date-time
+          type: string
+        http_code:
+          description: HTTP code for response
+          example: 200
+          format: int32
+          type: integer
+        message_identification:
+          description: Original request id for correlation purposes
+          type: string
+        message_pagination:
+          $ref: '#/components/schemas/Pagination'
+      type: object
+  securitySchemes:
+    ClientId:
+      in: header
+      name: X-IBM-Client-Id
+      type: apiKey
+    ClientSecret:
+      in: header
+      name: X-IBM-Client-Secret
+      type: apiKey
+    DecoupledAuth:
+      flows:
+        authorizationCode:
+          authorizationUrl: /v4/authorize-decoupled
+          scopes:
+            ACCOUNTS_BALANCES: Account information with balances
+            ACCOUNTS_BASIC: Account information
+            ACCOUNTS_DETAILS: Account information with details
+            ACCOUNTS_TRANSACTIONS: Account's transactions
+            PAYMENTS_MULTIPLE: Payments Multiple
+          tokenUrl: /v4/authorize-decoupled/token
+      type: oauth2
+    OAuth2:
+      flows:
+        authorizationCode:
+          authorizationUrl: /v4/authorize
+          scopes:
+            ACCOUNTS_BALANCES: Account information with balances
+            ACCOUNTS_BASIC: Account information
+            ACCOUNTS_DETAILS: Account information with details
+            ACCOUNTS_TRANSACTIONS: Account's transactions
+            PAYMENTS_MULTIPLE: Payments Multiple
+          tokenUrl: /v4/authorize/token
+      name: OAuth2
+      type: oauth2
+info:
+  contact:
+    email: support@nordeaopenbanking.com
+    name: Open Banking team
+    url: https://nordeaopenbanking.com
+  description: Nordea Payments Account Information Services API v5
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  title: Payments Account API
+  version: '5.0'
+  x-ibm-name: pis-accounts-v5
+  x-version: '5.0'
+openapi: 3.0.1
+paths:
+  /v5/payments/accounts:
+    get:
+      description: Get list of accounts
+      operationId: getAccountsInfo
+      parameters:
+      - description: Bearer &lt;Access Token&gt; Token provided to TPP in authorization
+          flow
+        in: header
+        name: Authorization
+        required: true
+        schema:
+          type: string
+      - description: Id of the Client
+        in: header
+        name: X-IBM-Client-Id
+        required: true
+        schema:
+          type: string
+      - description: Secret password generated for the Client
+        in: header
+        name: X-IBM-Client-Secret
+        required: true
+        schema:
+          type: string
+      - description: "A signature of request by the TPP on application level. The\
+          \ process of signing a request is described in 'Signing HTTP Messages' RFC\
+          \ draft version 10 (<a href=\"https://tools.ietf.org/html/draft-cavage-http-signatures-10\"\
+          \ target=\"_blank\">https://tools.ietf.org/html/draft-cavage-http-signatures-10</a>).\
+          \ The request signature needs to be sent in the 'Signature' HTTP header\
+          \ as described in the RFC. Additional requirements from Nordea \n - The\
+          \ only allowed algorithm is RSA-SHA256 \n- The key size for the used RSA\
+          \ key pair has to be at least 2048 bit \n- The keyId is the clientId of\
+          \ your application originating from the Nordea Developer Portal \n- We require\
+          \ the following headers to be used in the signature \n* Request without\
+          \ body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ \n* Request with body: (request-target) X-Nordea-Originating-Host X-Nordea-Originating-Date\
+          \ Content-type Digest \n* The request-target is a combination of the HTTP\
+          \ action verb and the request URI path"
+        in: header
+        name: Signature
+        required: true
+        schema:
+          type: string
+      - description: HTTP header element for specification of the domain name of the
+          server. It is similar to standard HTTP 'Host' header but it won't be overridden
+          by proxies. It also allows to set it under JavaScript in browser while standard
+          'Host' is forbidden
+        in: header
+        name: X-Nordea-Originating-Host
+        required: true
+        schema:
+          type: string
+      - description: 'HTTP header element for date and time represented as RFC 7231
+          Full Dates (GMT). Example date: **Wed, 24 Apr 2019 14:00:37 GMT**. It is
+          similar to standard HTTP ''Date'' expect that it allows to set it under
+          JavaScript in browser while standard ''Date'' is forbidden'
+        in: header
+        name: X-Nordea-Originating-Date
+        required: true
+        schema:
+          type: string
+      - description: End user (i.e. PSU) IP address, to be provided if TPP is in session
+          with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Ip
+        required: false
+        schema:
+          type: string
+      - description: End user (i.e. PSU) agent information, to be provided if TPP
+          is in session with the PSU
+        in: header
+        name: X-Nordea-Originating-User-Agent
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountListResponse'
+          description: Account List found
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Unauthorized with failure code:
+
+            * error.apikey.missing = Missing API key. This operation requires API
+            key, but it was missing.
+
+            * error.token = Unspecified error with supplied token.
+
+            * error.token.invalid = Missing access token or token did not authorized
+            requested operation. This operation requires valid access token, but it
+            was missing.
+
+            * error.token.expired = Access token has expired.'
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: 'Forbidden with failure code:
+
+            * error.resource.denied = Requested resource is not authorized by access
+            token.'
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Error response
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ErrorPayload'
+                  group_header:
+                    $ref: '#/components/schemas/ResponseHeader'
+                type: object
+          description: Resource not found
+      security:
+      - DecoupledAuth:
+        - PAYMENTS_MULTIPLE
+        OAuth2:
+        - PAYMENTS_MULTIPLE
+      tags:
+      - payments-account-info-resource-v-5
+      x-availabilityStatus: Beta
+security:
+- ClientId: []
+  ClientSecret: []
+servers:
+- description: Generated server url
+  url: api.nordeaopenbanking.com
+tags:
+- description: Payments Account Information Service API (V5)
+  name: payments-account-info-resource-v-5

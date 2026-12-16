@@ -1,0 +1,1098 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "PSD2 AIS - Account Information Service",
+    "description": "The AIS API implements the Account Information Service parts of the PSD2 specification, and provides the following services to authorised TPPs:\n* Accounts overview\n* Account balances\n* Account transactions\n* Account details\n\nAccess to the Account Information Service API is controlled through the general onboarding/enrollment flow. I.e. the API is only accessible to valid TPPs, who have completed the enrollment in order to upload and verify their qualified certificates. By accessing the API, you confirm that you already have status as an authorized TPP - or (for sandbox access only) that your application has been submitted to a local NCA and is pending approval. Only TPPs who can document their authorization status are elegible for support.\n\nThe AIS API is part of the general PSD2 XS2A implementation and works in the same security context. In addition to the information contained below, all communication, headers and additional steps adhere to the general [security model and flows](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows). Refer to this link for up to date information on required security headers.\n\nThe API is implemented against [Berlin Group XS2A version 1.3](https://www.berlin-group.org/psd2-access-to-bank-accounts).\n\n**Note about this version**\nThis version of the AIS API now also supports testing of security, consent and SCA flows in sandbox with full security context.\n* The sandbox API works on (stateless) mocked account data, while SCA, security and consent flows are identical to production.\n* The security model for TPP enrollment and PSU authentication/authorization is implemented and enforced for **both** production and sandbox API\n\n**Access to API Endpoints**\n\n**Production and Sandbox endpoints**\n\nProduction: https://psd2api{bank_id}.prod.bec.dk/eidas/1.0/v1\nSandbox: https://psd2testapi{bank_id}.prod.bec.dk/eidas/1.0/v1\n\n**Production and sandbox access:** Prior to calling the API the TPP must complete the (one-time) process for [Onboarding](https://apiportal.prod.bec.dk/openbanking/sandbox/start) on a per-bank basis. Separate API URL/host endpoints are required for each bank under the BEC Umbrella. Consult the [Environments section](https://apiportal.prod.bec.dk/openbanking/sandbox/environments) for information on URL schemas in production and sandbox environments. See list of included ASPSPs and their corresponding urls by following [this link](https://apiportal.prod.bec.dk/openbanking/sandbox/included-aspsps). The X-IBM-Client-Id attribute is not required in this version.",
+    "contact": {
+      "name": "BEC PSD2 Support",
+      "url": "https://apiportal.prod.bec.dk/openbanking/sandbox/",
+      "email": "becdirekte@bec.dk"
+    },
+    "license": {
+      "name": "The API is made available to TPPs who have been authorised for the relevant roles by a NCA - or to TPPs applying to be authorised at a NCA with approval pending."
+    },
+    "version": "1.8.5",
+    "x-ibm-name": "psd2-bg-account-information-service-ais-api"
+  },
+  "servers": [
+    {
+      "url": "https://psd2apireplace_with_bank_number.prod.bec.dk/eidas/1.0/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Berlin Group, openbanking, AIS",
+      "description": "Account Information Service (AIS) offers the following services:\n* Accounts information\n* Account balance\n* Account details\n* Transactions list\n* Transaction details"
+    }
+  ],
+  "paths": {
+    "/accounts": {
+      "get": {
+        "tags": [
+          "Berlin Group, openbanking, AIS"
+        ],
+        "description": "Read the identifiers of the available payment account together with booking balance information, depending on the consent granted.",
+        "operationId": "getAccountsUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "$ref": "#/components/parameters/withBalance"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {}
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {}
+          },
+          "404": {
+            "description": "The addressed resource is unknown relative to the TPP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tppMessages"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": false
+      }
+    },
+    "/accounts/{resourceId}": {
+      "get": {
+        "tags": [
+          "Berlin Group, openbanking, AIS"
+        ],
+        "description": "Reads details about an account, with balances where required. It is assumed that a consent of the PSU to this access is already given and stored on the ASPSP system. The addressed details of this account depends then on the stored consent addressed by consentId.",
+        "operationId": "getAccountUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "description": "Unique identifier for the account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/withBalance"
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {}
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {}
+          },
+          "404": {
+            "description": "The addressed resource is unknown relative to the TPP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tppMessages"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": false
+      }
+    },
+    "/accounts/{resourceId}/balances": {
+      "get": {
+        "tags": [
+          "Berlin Group, openbanking, AIS"
+        ],
+        "description": "Reads balances data from a given account addressed by \"resourceId\".",
+        "operationId": "getBalanceUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "description": "Unique identifier for the account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {}
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {}
+          },
+          "404": {
+            "description": "The addressed resource is unknown relative to the TPP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tppMessages"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": false
+      }
+    },
+    "/accounts/{resourceId}/transactions": {
+      "get": {
+        "tags": [
+          "Berlin Group, openbanking, AIS"
+        ],
+        "description": "Read transaction reports or transaction lists of a given account addressed by \"resource-id\", depending on the steering parameter \"bookingStatus\" together with balances.",
+        "operationId": "getTransactionsUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "description": "Unique identifier for the account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "bookingStatus",
+            "in": "query",
+            "description": "Permitted  codes  are \"booked\", \"pending\" and \"both\".",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "booked",
+                "pending",
+                "both"
+              ]
+            }
+          },
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "description": "Starting date (inclusive the date dateFrom) of the transaction list, mandated if no delta access is require. Example: 2018-12-24",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "description": "End date (inclusive the data dateTo) of the transaction list, default is now if not given. Example: 2018-12-29",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "deltaList",
+            "in": "query",
+            "description": "Delta List - not supported",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryReferenceFrom",
+            "in": "query",
+            "description": "Entry Reference From - not supported",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parameter validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource is unknown relative to the TPP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tppMessages"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Range Not Satisfiable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/{resourceId}/transactions/{transactionId}": {
+      "get": {
+        "tags": [
+          "Berlin Group, openbanking, AIS"
+        ],
+        "summary": "Read details for a given transaction (transactionId) addressed by the account (resourceId).",
+        "operationId": "getTransactionUsingGET",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/xRequestId"
+          },
+          {
+            "$ref": "#/components/parameters/consentId"
+          },
+          {
+            "name": "resourceId",
+            "in": "path",
+            "description": "Unique identifier for the account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/signature"
+          },
+          {
+            "$ref": "#/components/parameters/digest"
+          },
+          {
+            "$ref": "#/components/parameters/tppSignatureCertificate"
+          },
+          {
+            "name": "transactionId",
+            "in": "path",
+            "description": "transactionId for the account transaction",
+            "example": "ZmFsc2UsMTc2OTk4NjgwMDAwMCwiMjAyNi0wMi0wMi0wMS4wNi4wMi41NzQ0NTEi",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parameter validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tppMessages"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource is unknown relative to the TPP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tppMessages"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountDetails": {
+        "type": "object",
+        "properties": {
+          "resourceId": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Unique identifier for the account"
+          },
+          "iban": {
+            "$ref": "#/components/schemas/Iban"
+          },
+          "bban": {
+            "$ref": "#/components/schemas/Bban"
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string",
+            "description": "The Currency code. This MUST be a valid ISO 4217 currency code. See the ASPSPs' documentation for details of supported currencies.",
+            "example": "DKK"
+          },
+          "name": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Name of the account given by the bank or the PSU in online-banking."
+          },
+          "product": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Product name of the bank for this account, proprietary definition."
+          },
+          "ownerName": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Acount owner name. Returned only for the specific account details if the consent mandates 'allAccountsWithOwnerName' access type."
+          },
+          "bic": {
+            "$ref": "#/components/schemas/bicfi"
+          },
+          "balances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Balance"
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/AisLinks"
+          }
+        },
+        "description": "The ASPSP shall give at least one of the account reference identifiers:\n  - iban\n  - pan\nIf the account is a multicurrency account currency code in \"currency\" is set to \"XXX\".\n"
+      },
+      "AccountResponse": {
+        "title": "AccountResponse",
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountDetails"
+          }
+        }
+      },
+      "AccountsResponse": {
+        "title": "AccountsResponse",
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountDetails"
+            }
+          }
+        }
+      },
+      "Amount": {
+        "title": "Amount",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The amount given with fractional digits, where fractions must be compliant to the currency definition.\nUp to 14 significant figures. Negative amounts are signed by minus.\nThe decimal separator is a dot.: -?[0-9]{1,14}(\\.[0-9]{1,3})?",
+            "example": 5864.85
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string",
+            "description": "The Currency code. This MUST be a valid ISO 4217 currency code. See the ASPSPs' documentation for details of supported currencies.",
+            "example": "DKK"
+          }
+        },
+        "description": "Monetary Amount, including currency code and value"
+      },
+      "Balance": {
+        "title": "Balance",
+        "required": [
+          "balanceAmount",
+          "balanceType"
+        ],
+        "type": "object",
+        "properties": {
+          "balanceAmount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "balanceType": {
+            "type": "string",
+            "description": "The current implementation only supports the use of closingBooked\n",
+            "example": "closingBooked",
+            "enum": [
+              "closingBooked",
+              "expected",
+              "authorised",
+              "openingBooked",
+              "interimAvailable",
+              "forwardAvailable"
+            ]
+          },
+          "lastChangeDateTime": {
+            "type": "string",
+            "description": "This data element might be used to indicate e.g. with the expected or booked balance that no action is known \non the account, which is not yet booked.\n",
+            "format": "date-time"
+          }
+        },
+        "description": "A single balance element\n"
+      },
+      "BalanceDetails": {
+        "title": "BalanceDetails",
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountReference"
+          },
+          "balances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Balance"
+            }
+          }
+        }
+      },
+      "AccountReference": {
+        "title": "AccountReference",
+        "type": "object",
+        "properties": {
+          "iban": {
+            "$ref": "#/components/schemas/Iban"
+          },
+          "bban": {
+            "$ref": "#/components/schemas/Bban"
+          },
+          "maskedPan": {
+            "$ref": "#/components/schemas/MaskedPan"
+          },
+          "resourceId": {
+            "type": "string"
+          }
+        }
+      },
+      "TransactionDetails": {
+        "title": "TransactionDetails",
+        "required": [
+          "transactionAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "bankTransactionCode": {
+            "type": "string",
+            "description": "Bank transaction code as used by the ASPSP"
+          },
+          "bookingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "creditorAccount": {
+            "$ref": "#/components/schemas/AccountReference"
+          },
+          "creditorName": {
+            "type": "string",
+            "description": "Creditor name"
+          },
+          "creditorId": {
+            "type": "string",
+            "description": "Identification of creditor used in payment slips"
+          },
+          "creditorAgent": {
+            "$ref": "#/components/schemas/bicfi"
+          },
+          "ultimateCreditor": {
+            "type": "string",
+            "description": "Ultimate creditor used in foreign transfers"
+          },
+          "entryReference": {
+            "maxLength": 35,
+            "type": "string",
+            "description": "Is the identification of the transaction as used e.g. for reference for deltafunction on application level. \nThe same identification as for example used within camt.05x messages.\n"
+          },
+          "batchIndicator": {
+            "type": "boolean",
+            "description": "If this indicator equals true, then the related entry is a batch entry"
+          },
+          "batchNumberOfTransactions": {
+            "type": "integer",
+            "description": "Shall be used if and only if the batchIndicator is contained and equals true"
+          },
+          "debtorName": {
+            "type": "string",
+            "description": "Debtor name"
+          },
+          "debtorId": {
+            "type": "string",
+            "description": "Identification of debtor used in payment slips"
+          },
+          "debtorAccount": {
+            "$ref": "#/components/schemas/AccountReference"
+          },
+          "mandateId": {
+            "type": "string",
+            "description": "Identifier for mandates used for example in Betaling Service."
+          },
+          "transactionAmount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "originalAmount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "transactionFees": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "currencyExchange": {
+            "$ref": "#/components/schemas/CurrencyExchange"
+          },
+          "transactionId": {
+            "type": "string",
+            "description": "Unique identifier for the transaction",
+            "example": "ZmFsc2UsMTc2OTk4NjgwMDAwMCwiMjAyNi0wMi0wMi0wMS4wNi4wMi41NzQ0NTEi"
+          },
+          "valueDate": {
+            "type": "string",
+            "description": "The Date at which assets become available to the account owner in case of a credit.",
+            "format": "date"
+          },
+          "remittanceInformationStructured": {
+            "$ref": "#/components/schemas/RemittanceInformationStructured"
+          },
+          "paymentIdentification": {
+            "type": "string",
+            "description": "Payment identification used for example in payment slips"
+          },
+          "paymentInformation": {
+            "type": "string",
+            "description": "Payment information"
+          },
+          "nemKontoId": {
+            "type": "string",
+            "description": "Identifier of nemKonto"
+          },
+          "debtor": {
+            "type": "string",
+            "description": "Debtor information"
+          },
+          "clearingTime": {
+            "type": "string",
+            "description": "Transaction clearing time"
+          },
+          "transferReceipt": {
+            "type": "boolean"
+          },
+          "additionalInformation": {
+            "type": "string",
+            "description": "Payment additional information"
+          },
+          "remittanceInformationUnstructured": {
+            "type": "string",
+            "description": "...see PSD2 specification"
+          },
+          "endToEndId": {
+            "type": "string",
+            "description": "End to end payment identification"
+          },
+          "noteNumber": {
+            "type": "string",
+            "description": "Note number for foreign transfers"
+          },
+          "creditorAgentProprietary": {
+            "$ref": "#/components/schemas/bicfi"
+          },
+          "creditorAgentName": {
+            "type": "string",
+            "description": "Agent name for foreign transfer"
+          },
+          "paymentType": {
+            "type": "string",
+            "description": "Payment type for foreign transfer"
+          },
+          "paymentTerms": {
+            "type": "string",
+            "description": "Terms of payment for foreign transfer"
+          },
+          "additionalTransactionInformationStructured": {
+            "$ref": "#/components/schemas/AdditionalTransactionInformationStructured"
+          },
+          "balanceAfterTransaction": {
+            "$ref": "#/components/schemas/Balance"
+          },
+          "entryDetails": {
+            "type": "array",
+            "description": "Array of EntryDetailsElement for batch booking",
+            "items": {
+              "$ref": "#/components/schemas/EntryDetailsElement"
+            }
+          },
+          "_links": {
+            "type": "object",
+            "description": "Path to endpoint with extended transaction details for the selected transaction.",
+            "example": {
+              "transactionDetails": {
+                "href": "/eidas/1.0/v1/accounts/B1dUCwMGBQIbUQQCBxsUEBQZDRkXQRENQkEUQhUTEUETFUEX/transactions/ZmFsc2UsMTc2OTk4NjgwMDAwMCwiMjAyNi0wMi0wMi0wMS4wNi4wMi41NzQ0NTEi"
+              }
+            },
+            "properties": {
+              "transactionDetails": {
+                "$ref": "#/components/schemas/Link"
+              }
+            }
+          }
+        },
+        "description": "Transaction details"
+      },
+      "TransactionResponse": {
+        "title": "TransactionResponse",
+        "type": "object",
+        "properties": {
+          "transactionsDetails": {
+            "$ref": "#/components/schemas/TransactionDetails"
+          }
+        }
+      },
+      "TransactionsReference": {
+        "title": "TransactionsReference",
+        "type": "object",
+        "properties": {
+          "booked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionDetails"
+            }
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionDetails"
+            }
+          }
+        }
+      },
+      "TransactionsResponse": {
+        "title": "TransactionsResponse",
+        "type": "object",
+        "properties": {
+          "_links": {
+            "$ref": "#/components/schemas/AisLinks"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountReference"
+          },
+          "transactions": {
+            "$ref": "#/components/schemas/TransactionsReference"
+          }
+        }
+      },
+      "AisLinks": {
+        "title": "AisLinks",
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "balances": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "self": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "transactions": {
+            "$ref": "#/components/schemas/Link"
+          }
+        }
+      },
+      "Link": {
+        "title": "Link",
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "description": "URL pointing to a resource",
+            "example": "/v1/link/to/some/resource"
+          }
+        },
+        "description": "Link to a resource"
+      },
+      "Iban": {
+        "type": "string",
+        "description": "IBAN of an account [A-Z]{2,2}[0-9]{2,2}[a-zA-Z0-9]{1,30}",
+        "example": "FR7612345987650123456789014"
+      },
+      "Bban": {
+        "type": "string",
+        "description": "BBAN (Basic Bank Account Number) up to 14 digits forming the account number used to identify an account intranationally\\nPattern: [0-9]{1,14}",
+        "example": "01234567890123"
+      },
+      "MaskedPan": {
+        "type": "string",
+        "description": "Masked Primary Account Number.",
+        "example": "123456xxxxxx1234"
+      },
+      "bicfi": {
+        "type": "string",
+        "description": "BICFI '[A-Z]{6,6}[A-Z2-9][A-NP-Z0-9]([A-Z0-9]{3,3}){0,1}'\n",
+        "example": "AAAADEBBXXX"
+      },
+      "CurrencyExchange": {
+        "title": "CurrencyExchange",
+        "type": "object",
+        "properties": {
+          "sourceCurrency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string",
+            "description": "The Currency code. This MUST be a valid ISO 4217 currency code. See the ASPSPs' documentation for details of supported currencies.",
+            "example": "DKK"
+          },
+          "exchangeRate": {
+            "type": "number",
+            "example": 0.85
+          },
+          "unitCurrency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string",
+            "example": "DKK"
+          },
+          "targetCurrency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string",
+            "example": "DKK"
+          },
+          "quotationDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "RemittanceInformationStructured": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string"
+          },
+          "referenceType": {
+            "type": "string"
+          },
+          "referenceIssuer": {
+            "type": "string"
+          }
+        },
+        "description": "Remittance information. See PSD2 implementation guide for further details."
+      },
+      "AdditionalTransactionInformationStructured": {
+        "type": "object",
+        "properties": {
+          "paymentStatus": {
+            "type": "string",
+            "description": "actual status of payment"
+          },
+          "transactionCreated": {
+            "$ref": "#/components/schemas/TransactionAction"
+          },
+          "transactionAuthorized": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionAction"
+            }
+          }
+        },
+        "description": "Additional Transaction Information Structured"
+      },
+      "TransactionAction": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "dateTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Information about payment creation, or signing"
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "description": "Information about payment signer, creator identity"
+      },
+      "tppMessages": {
+        "type": "object",
+        "properties": {
+          "tppMessages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Error messages supplied for TPP"
+      },
+      "EntryDetailsElement": {
+        "type": "object",
+        "properties": {
+          "transactionAmount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "remittanceInformationUnstructured": {
+            "maxLength": 140,
+            "type": "string"
+          }
+        },
+        "description": "Entry details of batch booking entry"
+      }
+    },
+    "responses": {
+      "ERROR_400_FORMAT_ERROR": {
+        "description": "Parameter validation errors",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/tppMessages"
+            }
+          }
+        }
+      },
+      "ERROR_404_RESOURCE_UNKNOWN": {
+        "description": "The addressed resource is unknown relative to the TPP",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/tppMessages"
+            }
+          }
+        }
+      },
+      "ERROR_416_RANGE_NOT_SATISFIABLE": {
+        "description": "Range Not Satisfiable",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/tppMessages"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "withBalance": {
+        "name": "withBalance",
+        "in": "query",
+        "description": "If contained, this function reads the list of accessible payment accounts including the booking balance,\nif granted by the PSU in the related consent and available by the ASPSP.\n",
+        "required": true,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      "resourceId": {
+        "name": "resourceId",
+        "in": "path",
+        "description": "Unique identifier for the account",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "consentId": {
+        "name": "Consent-ID",
+        "in": "header",
+        "description": "consent identifier for the request",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "tppSignatureCertificate": {
+        "name": "TPP-Signature-Certificate",
+        "in": "header",
+        "description": "The TPP certificate used for signing the request, in base64 encoding.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "MIIEzTCCA7WgAwIBAgIUXiB4 ... DRjdbTI5YebVRci1/mFjbtmHl+SpV8gr91X9un"
+        }
+      },
+      "signature": {
+        "name": "Signature",
+        "in": "header",
+        "description": "Signature as described under [Description of security flow](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows)",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "keyId=\\\"SN=1213456789,CA=CN=PSD2 Test,OU=IT,O=BEC,C=DK\\\",algorithm=\\\"rsa-sha256\\\",headers=\\\"digest x-request-id\\\",signature=\\\"38dlkjDLFJkdjf....\\\""
+        }
+      },
+      "digest": {
+        "name": "Digest",
+        "in": "header",
+        "description": "Digest of the request body created using either SHA-256 or SHA-512 as described under [Description of security flow](https://apiportal.prod.bec.dk/openbanking/sandbox/security-model-and-flows)",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "default": "SHA-256=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
+        }
+      },
+      "xRequestId": {
+        "name": "X-Request-ID",
+        "in": "header",
+        "description": "ID of the request (in UUID format), unique to the call (generated by the initiating party, who must ensure uniqueness).\n",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    }
+  },
+  "x-ibm-configuration": {
+    "testable": false,
+    "enforced": true,
+    "phase": "realized",
+    "cors": {
+      "enabled": true
+    }
+  },
+  "x-original-swagger-version": "2.0",
+  "x-ibm-endpoints": [
+    {
+      "url": "https://psd2apireplace_with_bank_number.prod.bec.dk/eidas/1.0/v1"
+    }
+  ]
+}
